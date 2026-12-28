@@ -369,6 +369,19 @@
       opacity: .75;
     }
 
+    .location-chip:disabled {
+      cursor: default;
+      opacity: .68;
+    }
+
+    .location-chip:disabled .location-chevron {
+      display: none;
+    }
+
+    .location-chip.is-unset:disabled {
+      animation: none;
+    }
+
     @keyframes unsetPulse {
       0%, 100% { box-shadow: 0 0 0 0 rgba(94, 231, 255, 0); }
       50% { box-shadow: 0 0 0 4px rgba(94, 231, 255, .06); }
@@ -435,6 +448,10 @@
       font-size: 10px;
       letter-spacing: .04em;
       text-align: center;
+    }
+
+    .location-notice.is-readonly {
+      color: #8fa3c8;
     }
 
     .board {
@@ -629,6 +646,20 @@
 
     .leaf:active {
       transform: scale(.96);
+    }
+
+    .leaf:disabled {
+      cursor: default;
+      filter: saturate(.65);
+      opacity: .7;
+    }
+
+    .leaf:disabled:hover {
+      box-shadow: 0 10px 30px rgba(0, 0, 0, .28), inset 0 0 22px rgba(var(--tone-rgb, 94, 231, 255), .05);
+    }
+
+    .leaf:disabled:active {
+      transform: none;
     }
 
     .leaf:focus-visible {
@@ -1564,6 +1595,8 @@
       const storageBadge = document.getElementById('storageBadge');
       const storageAlert = document.getElementById('storageAlert');
       const liveEl = document.getElementById('live');
+      const boardEl = document.querySelector('.board');
+      const boardHint = document.querySelector('.board-hint');
 
       const dateInput = document.getElementById('dateInput');
       const dateYearEl = document.getElementById('dateYear');
@@ -1650,6 +1683,16 @@
       function monthDayLabel(key) {
         const date = fromDateKey(key);
         return `${date.getMonth() + 1}月${date.getDate()}日`;
+      }
+
+      function refreshTodayKey() {
+        const actualToday = toDateKey(new Date());
+        if (actualToday !== todayKey) todayKey = actualToday;
+        return todayKey;
+      }
+
+      function isSelectedDateEditable() {
+        return selectedDate === refreshTodayKey();
       }
 
       /* ---------- 数据结构 ---------- */
@@ -1784,17 +1827,24 @@
       }
 
       function renderDate() {
+        refreshTodayKey();
         const date = fromDateKey(selectedDate);
+        const editable = selectedDate === todayKey;
         dateYearEl.textContent = `${date.getFullYear()}年`;
         dateMainEl.textContent = monthDayLabel(selectedDate);
         dateWeekdayEl.textContent = WEEKDAYS[date.getDay()];
         dateInput.value = selectedDate;
-        todayButton.classList.toggle('is-current', selectedDate === todayKey);
+        todayButton.classList.toggle('is-current', editable);
+        boardEl.classList.toggle('is-locked', !editable);
+        boardHint.textContent = editable ? '轻点 +1 · 双击 −1' : '仅可查看 · 只能修改今天';
       }
 
       function renderLocation() {
         const day = currentDay();
         const hasLabel = Boolean(day && day.tagName);
+        const editable = selectedDate === todayKey;
+
+        locationButton.disabled = !editable;
 
         if (hasLabel) {
           locationText.textContent = day.tagName;
@@ -1802,18 +1852,25 @@
           locationButton.classList.remove('is-unset');
           const activeTag = day.tagId && state.tags.some((tag) => tag.id === day.tagId);
           locationButton.classList.toggle('is-historical', !activeTag);
-          locationButton.setAttribute('aria-label', `地点：${day.tagName}。点击更改。`);
-          locationNotice.hidden = true;
+          locationButton.setAttribute(
+            'aria-label',
+            editable ? `地点：${day.tagName}。点击更改。` : `地点：${day.tagName}。仅可查看。`
+          );
         } else {
-          locationText.textContent = '选择地点';
+          locationText.textContent = editable ? '选择地点' : '未设置地点';
           locationButton.style.setProperty('--tag-rgb', '125, 140, 174');
           locationButton.classList.add('is-unset');
           locationButton.classList.remove('is-historical');
-          locationButton.setAttribute('aria-label', '选择这一天的工作地点');
-          locationNotice.hidden = false;
-          locationNotice.textContent = selectedDate === todayKey
+          locationButton.setAttribute('aria-label', editable ? '选择这一天的工作地点' : '未设置地点，仅可查看');
+        }
+
+        const showNotice = !editable || !hasLabel;
+        locationNotice.hidden = !showNotice;
+        locationNotice.classList.toggle('is-readonly', !editable);
+        if (showNotice) {
+          locationNotice.textContent = editable
             ? '先选择今天的地点，再开始计数'
-            : '先选择这一天的地点，再开始计数';
+            : '当前只能查看，只有今天可以修改';
         }
       }
 
@@ -1822,6 +1879,7 @@
         const values = computeValues(counts);
         const day = currentDay();
         const hasLabel = Boolean(day && day.tagName);
+        const editable = selectedDate === todayKey;
 
         nodes.forEach((node) => {
           const key = node.dataset.node;
@@ -1832,9 +1890,12 @@
         leafButtons.forEach((button) => {
           const key = button.dataset.leaf;
           const label = LEAF_LABELS[key];
+          button.disabled = !editable;
           button.setAttribute(
             'aria-label',
-            `${label}，当前 ${counts[key]}。${hasLabel ? '单击加一，双击减一。' : '请先选择地点。'}`
+            editable
+              ? `${label}，当前 ${counts[key]}。${hasLabel ? '单击加一，双击减一。' : '请先选择地点。'}`
+              : `${label}，当前 ${counts[key]}。仅可查看，只能修改今天的数据。`
           );
         });
 
@@ -1928,6 +1989,7 @@
       }
 
       function applyLeafChange(leaf, delta) {
+        if (!isSelectedDateEditable()) return;
         const day = state.days[selectedDate];
         if (!day) return;
 
@@ -1941,6 +2003,11 @@
       }
 
       function handleLeafClick(button) {
+        if (!isSelectedDateEditable()) {
+          renderAll();
+          return;
+        }
+
         const leaf = button.dataset.leaf;
         const day = currentDay();
 
@@ -1988,6 +2055,7 @@
       }
 
       function renderDateOverview() {
+        refreshTodayKey();
         const keys = Object.keys(state.days).filter(isValidDateKey).sort().reverse();
         dateOverviewList.replaceChildren();
 
@@ -2059,7 +2127,7 @@
 
           const meta = document.createElement('span');
           meta.className = 'overview-meta';
-          meta.textContent = '查看当日数据';
+          meta.textContent = key === todayKey ? '查看当日数据' : '仅可查看';
           if (key === todayKey) {
             const today = document.createElement('span');
             today.className = 'overview-today';
@@ -2084,6 +2152,7 @@
       /* ---------- 地点与标签 ---------- */
 
       function assignTagToSelectedDate(tagId) {
+        if (!isSelectedDateEditable()) return false;
         const tag = state.tags.find((item) => item.id === tagId);
         if (!tag) return false;
 
@@ -2108,6 +2177,11 @@
       }
 
       function openLocationPicker(pendingLeaf = null) {
+        if (!isSelectedDateEditable()) {
+          renderAll();
+          return;
+        }
+
         pickerAction = pendingLeaf ? { leaf: pendingLeaf, date: selectedDate } : null;
         tagPickerTitle.textContent = selectedDate === todayKey ? '今天在哪里？' : `${monthDayLabel(selectedDate)} 在哪里？`;
         tagPickerKicker.textContent = '每日地点';
@@ -2162,7 +2236,11 @@
         const action = pickerAction;
         pickerAction = null;
 
-        if (!assignTagToSelectedDate(tagId)) return;
+        if (!assignTagToSelectedDate(tagId)) {
+          if (tagPicker.open) tagPicker.close();
+          renderAll();
+          return;
+        }
 
         if (tagPicker.open) tagPicker.close();
 
@@ -2472,6 +2550,7 @@
         const actualToday = toDateKey(new Date());
         if (actualToday === todayKey) return;
 
+        clearPendingTaps();
         const wasOnToday = selectedDate === todayKey;
         todayKey = actualToday;
         if (wasOnToday) {
