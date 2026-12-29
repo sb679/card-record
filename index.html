@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="开卡记录">
-  <meta name="description" content="本地保存的每日客户开卡记录，二元树计数，按日期与地点归档。">
+  <meta name="description" content="本地保存的每日客户开卡记录，客户转化树、趋势与 AI 分析，按日期、地点与时间归档。">
   <title>开卡记录</title>
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png">
@@ -82,7 +82,7 @@
       min-height: 100vh;
       min-height: 100dvh;
       margin: 0 auto;
-      padding-bottom: calc(18px + var(--safe-bottom));
+      padding-bottom: calc(78px + var(--safe-bottom));
       overflow: hidden;
       isolation: isolate;
       background:
@@ -497,7 +497,7 @@
 
     .tree-scene {
       position: relative;
-      height: 474px;
+      height: 480px;
       margin-top: 2px;
     }
 
@@ -580,14 +580,12 @@
       border-radius: 14px;
     }
 
-    .node--greeted { top: 109px; left: 54.17%; }
-    .node--asked { top: 184px; left: 33.33%; }
-    .node--notOpened { top: 259px; left: 16.67%; }
-    .node--cardSuccess { top: 259px; left: 50%; }
+    .node--greeted { top: 110px; left: 54.17%; }
+    .node--asked { top: 186px; left: 33.33%; }
+    .node--cardSuccess { top: 262px; left: 50%; }
 
     .node--greeted { --tone-rgb: 158, 140, 255; }
     .node--asked { --tone-rgb: 110, 168, 255; }
-    .node--notOpened { --tone-rgb: 255, 209, 102; }
     .node--cardSuccess { --tone-rgb: 139, 234, 107; }
 
     .leaf-row {
@@ -597,21 +595,21 @@
       left: 0;
       z-index: 2;
       display: grid;
-      grid-template-columns: repeat(6, minmax(0, 1fr));
-      gap: 5px;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 4px;
     }
 
     .leaf {
       position: relative;
       display: flex;
-      height: 116px;
+      height: 124px;
       min-width: 0;
       flex-direction: column;
       align-items: center;
       justify-content: space-between;
-      padding: 11px 3px 9px;
+      padding: 10px 2px 8px;
       border: 1px solid rgba(var(--tone-rgb, 94, 231, 255), .35);
-      border-radius: 15px;
+      border-radius: 13px;
       appearance: none;
       background:
         linear-gradient(180deg, rgba(var(--tone-rgb, 94, 231, 255), .18), rgba(8, 13, 27, .88) 78%);
@@ -630,8 +628,8 @@
     .leaf::before {
       position: absolute;
       top: 0;
-      right: 22%;
-      left: 22%;
+      right: 18%;
+      left: 18%;
       height: 2px;
       border-radius: 0 0 999px 999px;
       background: rgb(var(--tone-rgb, 94, 231, 255));
@@ -685,7 +683,7 @@
     .leaf-count {
       display: inline-block;
       color: #fff;
-      font-size: clamp(21px, 6.8vw, 30px);
+      font-size: clamp(18px, 5.6vw, 27px);
       font-weight: 780;
       font-variant-numeric: tabular-nums;
       letter-spacing: -.04em;
@@ -695,14 +693,15 @@
 
     .leaf-label {
       display: flex;
-      min-height: 27px;
+      min-height: 42px;
       align-items: flex-end;
       justify-content: center;
       color: rgba(232, 240, 255, .77);
-      font-size: clamp(9px, 2.6vw, 10.5px);
+      font-size: clamp(8.5px, 2.4vw, 10px);
       font-weight: 560;
-      letter-spacing: .01em;
-      line-height: 1.32;
+      letter-spacing: 0;
+      line-height: 1.25;
+      white-space: nowrap;
     }
 
     .leaf--refused { --tone-rgb: 255, 180, 84; }
@@ -711,6 +710,7 @@
     .leaf--fail { --tone-rgb: 255, 92, 122; }
     .leaf--noInterest { --tone-rgb: 125, 140, 174; }
     .leaf--notGreeted { --tone-rgb: 94, 231, 255; }
+    .leaf--caonima { --tone-rgb: 255, 122, 122; }
 
     .footnote {
       position: relative;
@@ -948,6 +948,14 @@
       border: 1px solid rgba(255, 92, 122, .3);
       background: rgba(255, 92, 122, .12);
       color: #ffb1c1;
+    }
+
+    .ghost-button:disabled,
+    .primary-button:disabled,
+    .danger-button:disabled,
+    .row-button:disabled {
+      cursor: default;
+      opacity: .45;
     }
 
     .sheet--tall .sheet-body {
@@ -1269,6 +1277,1123 @@
       flex: 1;
     }
 
+    /* ---------- 多页与底部导航 ---------- */
+
+    .view--page {
+      padding: 0 12px;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      right: 0;
+      bottom: 0;
+      left: 50%;
+      z-index: 40;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      width: min(100%, 520px);
+      padding: 6px 8px calc(6px + var(--safe-bottom));
+      border-top: 1px solid rgba(128, 164, 255, .14);
+      background: linear-gradient(180deg, rgba(10, 16, 31, .94), rgba(4, 7, 14, .99));
+      box-shadow: 0 -20px 60px rgba(0, 0, 0, .44);
+      transform: translateX(-50%);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+
+    .bottom-nav button {
+      display: flex;
+      min-width: 0;
+      height: 48px;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 0;
+      border: 0;
+      border-radius: 14px;
+      appearance: none;
+      background: transparent;
+      color: #71809f;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: background .16s ease, color .16s ease, transform .12s ease;
+    }
+
+    .bottom-nav button:active {
+      transform: scale(.96);
+    }
+
+    .bottom-nav button.is-active {
+      background: rgba(94, 231, 255, .075);
+      color: #c7f8ff;
+    }
+
+    .bottom-nav svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .bottom-nav-label {
+      font-size: 9px;
+      font-weight: 650;
+      letter-spacing: .06em;
+    }
+
+    .branch-legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 9px;
+      padding: 7px 7px 3px;
+      color: #7888aa;
+      font-size: 8.5px;
+      font-weight: 550;
+      letter-spacing: .03em;
+    }
+
+    .branch-legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .branch-legend i {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--dot, #6ea8ff);
+      box-shadow: 0 0 8px var(--dot, #6ea8ff);
+    }
+
+    /* ---------- 页面通用 ---------- */
+
+    .page-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 6px 12px;
+    }
+
+    .page-kicker {
+      margin: 0 0 4px;
+      color: #6f80a7;
+      font-size: 9px;
+      font-weight: 650;
+      letter-spacing: .2em;
+    }
+
+    .page-title {
+      margin: 0;
+      color: #f4f8ff;
+      font-size: 25px;
+      font-weight: 760;
+      letter-spacing: .02em;
+      line-height: 1.15;
+    }
+
+    .page-desc {
+      max-width: 250px;
+      margin: 6px 0 0;
+      color: #8493b4;
+      font-size: 10px;
+      line-height: 1.6;
+      text-align: right;
+    }
+
+    .panel {
+      margin: 0 0 12px;
+      padding: 14px;
+      border: 1px solid rgba(128, 164, 255, .14);
+      border-radius: 22px;
+      background:
+        radial-gradient(circle at 88% 0%, rgba(94, 231, 255, .05), transparent 34%),
+        linear-gradient(160deg, rgba(18, 29, 53, .9), rgba(7, 11, 23, .94));
+      box-shadow: 0 16px 48px rgba(0, 0, 0, .28), inset 0 1px 0 rgba(255, 255, 255, .045);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .panel-title {
+      margin: 0;
+      color: #eaf2ff;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .06em;
+    }
+
+    .panel-sub {
+      margin: 4px 0 0;
+      color: #7e8eaf;
+      font-size: 9.5px;
+      line-height: 1.6;
+    }
+
+    .panel-divider {
+      height: 1px;
+      margin: 12px 0;
+      background: rgba(255, 255, 255, .07);
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 4px;
+      margin-bottom: 10px;
+      padding: 4px;
+      border: 1px solid rgba(255, 255, 255, .075);
+      border-radius: 15px;
+      background: rgba(255, 255, 255, .025);
+    }
+
+    .segmented button {
+      height: 36px;
+      padding: 0;
+      border: 0;
+      border-radius: 11px;
+      appearance: none;
+      background: transparent;
+      color: #8595b8;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 650;
+      touch-action: manipulation;
+    }
+
+    .segmented button.is-active {
+      background: rgba(94, 231, 255, .11);
+      color: #d9fbff;
+      box-shadow: inset 0 0 0 1px rgba(94, 231, 255, .18);
+    }
+
+    .filter-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .field {
+      display: flex;
+      min-width: 0;
+      flex-direction: column;
+      gap: 5px;
+      color: #7f91b9;
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: .1em;
+    }
+
+    .field--wide {
+      margin-top: 8px;
+    }
+
+    .field-input {
+      width: 100%;
+      height: 42px;
+      min-width: 0;
+      padding: 0 10px;
+      border: 1px solid rgba(255, 255, 255, .1);
+      border-radius: 13px;
+      outline: none;
+      appearance: none;
+      background: rgba(255, 255, 255, .035);
+      color: #e8eefc;
+      font-size: 14px;
+      color-scheme: dark;
+    }
+
+    .field-input:focus {
+      border-color: rgba(94, 231, 255, .42);
+      box-shadow: 0 0 0 3px rgba(94, 231, 255, .06);
+    }
+
+    .quick-ranges {
+      display: flex;
+      gap: 6px;
+      margin: 0 -2px 10px;
+      padding: 2px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .quick-ranges::-webkit-scrollbar,
+    .kb-chips::-webkit-scrollbar {
+      display: none;
+    }
+
+    .quick-ranges button {
+      flex: 0 0 auto;
+      height: 32px;
+      padding: 0 11px;
+      border: 1px solid rgba(255, 255, 255, .08);
+      border-radius: 999px;
+      appearance: none;
+      background: rgba(255, 255, 255, .03);
+      color: #92a2c3;
+      cursor: pointer;
+      font-size: 10px;
+      font-weight: 600;
+      touch-action: manipulation;
+    }
+
+    .quick-ranges button.is-active {
+      border-color: rgba(94, 231, 255, .28);
+      background: rgba(94, 231, 255, .09);
+      color: #c6f7ff;
+    }
+
+    .chart-note {
+      margin: 8px 0 0;
+      color: #6f7f9f;
+      font-size: 9px;
+      line-height: 1.6;
+    }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .metric-card {
+      min-height: 82px;
+      padding: 12px;
+      border: 1px solid rgba(128, 164, 255, .14);
+      border-radius: 18px;
+      background:
+        radial-gradient(circle at 100% 0%, rgba(94, 231, 255, .08), transparent 55%),
+        linear-gradient(160deg, rgba(20, 33, 61, .88), rgba(7, 11, 23, .93));
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .045);
+    }
+
+    .metric-label {
+      color: #7f91b9;
+      font-size: 9px;
+      font-weight: 650;
+      letter-spacing: .12em;
+    }
+
+    .metric-value {
+      display: block;
+      margin-top: 7px;
+      color: #f5fbff;
+      font-size: 25px;
+      font-weight: 780;
+      letter-spacing: -.03em;
+      line-height: 1;
+    }
+
+    .metric-sub {
+      display: block;
+      margin-top: 6px;
+      color: #6f7f9f;
+      font-size: 8.5px;
+      line-height: 1.35;
+    }
+
+    .chart-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .chart-title {
+      margin: 0;
+      color: #eaf2ff;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .05em;
+    }
+
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px 9px;
+      margin-top: 4px;
+      color: #7e8eaf;
+      font-size: 8.5px;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    .legend-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--dot, #5ee7ff);
+    }
+
+    .legend-line {
+      width: 12px;
+      height: 2px;
+      border-radius: 999px;
+      background: var(--dot, #8bea6b);
+    }
+
+    .chart {
+      width: 100%;
+      min-height: 146px;
+    }
+
+    .chart svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      overflow: visible;
+    }
+
+    .chart-empty {
+      display: flex;
+      min-height: 140px;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      border: 1px dashed rgba(255, 255, 255, .09);
+      border-radius: 15px;
+      color: #7382a3;
+      font-size: 10px;
+      line-height: 1.6;
+      text-align: center;
+    }
+
+    .stat-list {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .stat-row {
+      min-width: 0;
+    }
+
+    .stat-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .stat-name {
+      display: flex;
+      min-width: 0;
+      align-items: center;
+      gap: 6px;
+      overflow: hidden;
+      color: #dbe7ff;
+      font-size: 11px;
+      font-weight: 600;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .stat-dot {
+      flex: 0 0 auto;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--tone, #6ea8ff);
+      box-shadow: 0 0 8px var(--tone, #6ea8ff);
+    }
+
+    .stat-values {
+      display: flex;
+      flex: 0 0 auto;
+      align-items: baseline;
+      gap: 8px;
+      color: #7585a7;
+      font-size: 8.5px;
+      white-space: nowrap;
+    }
+
+    .stat-values strong {
+      margin-left: 2px;
+      color: #eef6ff;
+      font-size: 12px;
+      font-weight: 750;
+    }
+
+    .stat-bars {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 4px;
+      margin-top: 5px;
+    }
+
+    .stat-bar {
+      height: 4px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .065);
+    }
+
+    .stat-bar i {
+      display: block;
+      height: 100%;
+      min-width: 0;
+      border-radius: inherit;
+      background: var(--bar, #5ee7ff);
+    }
+
+    .intraday-controls {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .intraday-meta {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+      margin: 6px 0 8px;
+    }
+
+    .mini-metric {
+      min-width: 0;
+      padding: 8px;
+      border: 1px solid rgba(255, 255, 255, .07);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, .025);
+    }
+
+    .mini-metric span {
+      display: block;
+      color: #7585a7;
+      font-size: 8px;
+      letter-spacing: .08em;
+      white-space: nowrap;
+    }
+
+    .mini-metric strong {
+      display: block;
+      margin-top: 4px;
+      color: #eef6ff;
+      font-size: 13px;
+      font-weight: 720;
+      white-space: nowrap;
+    }
+
+    /* ---------- 知识库 ---------- */
+
+    .kb-toolbar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .kb-toolbar .text-input {
+      min-width: 0;
+      flex: 1;
+      height: 43px;
+      font-size: 14px;
+    }
+
+    .kb-add {
+      flex: 0 0 auto;
+      height: 43px;
+      padding: 0 14px;
+    }
+
+    .kb-chips {
+      display: flex;
+      gap: 6px;
+      margin: 0 -2px 10px;
+      padding: 2px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .kb-chip {
+      flex: 0 0 auto;
+      height: 30px;
+      padding: 0 10px;
+      border: 1px solid rgba(255, 255, 255, .08);
+      border-radius: 999px;
+      appearance: none;
+      background: rgba(255, 255, 255, .03);
+      color: #8fa0c1;
+      cursor: pointer;
+      font-size: 10px;
+      font-weight: 600;
+      touch-action: manipulation;
+    }
+
+    .kb-chip.is-active {
+      border-color: rgba(94, 231, 255, .28);
+      background: rgba(94, 231, 255, .09);
+      color: #c6f7ff;
+    }
+
+    .kb-count {
+      margin: 0 0 8px;
+      color: #7382a3;
+      font-size: 9px;
+      letter-spacing: .04em;
+    }
+
+    .kb-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .kb-card {
+      padding: 12px;
+      border: 1px solid rgba(255, 255, 255, .085);
+      border-radius: 18px;
+      background: linear-gradient(160deg, rgba(18, 29, 53, .74), rgba(7, 11, 23, .86));
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .035);
+    }
+
+    .kb-card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .kb-card-term {
+      margin: 0;
+      color: #f0f6ff;
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+
+    .kb-card-category {
+      flex: 0 0 auto;
+      padding: 2px 7px;
+      border: 1px solid rgba(94, 231, 255, .18);
+      border-radius: 999px;
+      background: rgba(94, 231, 255, .045);
+      color: #96eaf8;
+      font-size: 8px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .kb-card-definition {
+      margin: 8px 0 0;
+      color: #c1cfe8;
+      font-size: 11px;
+      line-height: 1.65;
+    }
+
+    .kb-card-meta {
+      margin: 6px 0 0;
+      color: #7585a7;
+      font-size: 9px;
+      line-height: 1.5;
+    }
+
+    .kb-card-actions {
+      display: flex;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .kb-card-actions .row-button {
+      height: 32px;
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 10px;
+    }
+
+    .form-field > span {
+      color: #7f91b9;
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: .1em;
+    }
+
+    .text-area {
+      width: 100%;
+      min-height: 92px;
+      padding: 12px;
+      border: 1px solid rgba(255, 255, 255, .11);
+      border-radius: 14px;
+      outline: none;
+      appearance: none;
+      background: rgba(255, 255, 255, .035);
+      color: #f1f5ff;
+      font-size: 14px;
+      line-height: 1.6;
+      resize: vertical;
+    }
+
+    .text-area:focus {
+      border-color: rgba(94, 231, 255, .45);
+      box-shadow: 0 0 0 3px rgba(94, 231, 255, .07);
+    }
+
+    .text-area::placeholder {
+      color: #677590;
+    }
+
+    .editor-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .editor-actions button {
+      flex: 1;
+    }
+
+    /* ---------- 设置与备份 ---------- */
+
+    .settings-actions {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .settings-actions .ghost-button,
+    .settings-actions .primary-button,
+    .settings-actions .danger-button {
+      width: 100%;
+    }
+
+    .file-button {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .storage-summary {
+      margin: 0;
+      color: #a9b9d8;
+      font-size: 10.5px;
+      line-height: 1.7;
+    }
+
+    .storage-detail {
+      margin: 6px 0 0;
+      color: #71809f;
+      font-size: 9px;
+      line-height: 1.6;
+    }
+
+    .confirm-actions.stack {
+      flex-direction: column;
+    }
+
+    .confirm-actions.stack button {
+      flex: none;
+      width: 100%;
+    }
+
+    .confirm-actions.three {
+      flex-wrap: wrap;
+    }
+
+    .confirm-actions.three button {
+      min-width: 0;
+      padding: 0 10px;
+    }
+
+    .storage-badge.is-warning {
+      border-color: rgba(255, 209, 102, .3);
+      color: #ffe0a1;
+    }
+
+    .storage-badge.is-warning::before {
+      background: var(--amber);
+      box-shadow: 0 0 10px rgba(255, 209, 102, .7);
+    }
+
+    .storage-alert.is-warning {
+      border-color: rgba(255, 209, 102, .24);
+      background: rgba(255, 209, 102, .075);
+      color: #ffe1a5;
+    }
+
+    .topbar-actions {
+      display: flex;
+      flex: 0 0 auto;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .topbar-ai {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 30px;
+      padding: 0 10px;
+      border: 1px solid rgba(158, 140, 255, .28);
+      border-radius: 999px;
+      appearance: none;
+      background: linear-gradient(135deg, rgba(158, 140, 255, .12), rgba(94, 231, 255, .07));
+      color: #d4caff;
+      cursor: pointer;
+      font-size: 10px;
+      font-weight: 650;
+      letter-spacing: .06em;
+      touch-action: manipulation;
+    }
+
+    .topbar-ai:active {
+      transform: scale(.96);
+    }
+
+    .topbar-ai svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    .ai-main-button {
+      display: flex;
+      width: 100%;
+      height: 48px;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      font-size: 13px;
+      letter-spacing: .04em;
+    }
+
+    .ai-spark {
+      color: #d8cfff;
+      font-size: 17px;
+      line-height: 1;
+    }
+
+    select.field-input {
+      padding-right: 30px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%237f91b9' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 11px center;
+      background-size: 10px 6px;
+    }
+
+    .funnel {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .funnel-row {
+      min-width: 0;
+    }
+
+    .funnel-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 5px;
+    }
+
+    .funnel-label {
+      color: #dfeaff;
+      font-size: 11px;
+      font-weight: 620;
+    }
+
+    .funnel-values {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      color: #7484a5;
+      font-size: 8.5px;
+      white-space: nowrap;
+    }
+
+    .funnel-values strong {
+      color: #f2f9ff;
+      font-size: 14px;
+      font-weight: 760;
+    }
+
+    .funnel-rate {
+      color: #9feaff;
+      font-size: 9px;
+    }
+
+    .funnel-track {
+      height: 9px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .065);
+    }
+
+    .funnel-fill {
+      display: block;
+      height: 100%;
+      min-width: 0;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--funnel-color, #5ee7ff), rgba(158, 140, 255, .65));
+      box-shadow: 0 0 14px rgba(94, 231, 255, .18);
+    }
+
+    .ai-config-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 6px;
+      color: #8fa0c4;
+      font-size: 10px;
+    }
+
+    .ai-config-line strong {
+      color: #e8f2ff;
+      font-weight: 650;
+    }
+
+    .ai-key-warning {
+      margin: 8px 0;
+      padding: 9px 11px;
+      border: 1px solid rgba(255, 209, 102, .24);
+      border-radius: 11px;
+      background: rgba(255, 209, 102, .075);
+      color: #ffe1a5;
+      font-size: 10px;
+      line-height: 1.55;
+    }
+
+    .ai-section {
+      margin-top: 14px;
+    }
+
+    .ai-section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 6px;
+      color: #dce7ff;
+      font-size: 11px;
+      font-weight: 650;
+    }
+
+    .ai-kb-actions {
+      display: flex;
+      gap: 5px;
+    }
+
+    .ai-kb-actions .row-button {
+      height: 28px;
+      padding: 0 8px;
+      font-size: 9px;
+    }
+
+    .ai-metric-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
+      margin-bottom: 6px;
+    }
+
+    .ai-check {
+      display: flex;
+      min-width: 0;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 10px;
+      border: 1px solid rgba(255, 255, 255, .075);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, .025);
+      color: #b8c7e5;
+      font-size: 10px;
+      line-height: 1.35;
+      cursor: pointer;
+    }
+
+    .ai-check input {
+      flex: 0 0 auto;
+      width: 15px;
+      height: 15px;
+      margin: 0;
+      accent-color: #5ee7ff;
+    }
+
+    .ai-kb-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 190px;
+      margin-top: 6px;
+      padding-right: 2px;
+      overflow-y: auto;
+    }
+
+    .ai-kb-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 8px 9px;
+      border: 1px solid rgba(255, 255, 255, .07);
+      border-radius: 11px;
+      background: rgba(255, 255, 255, .022);
+      cursor: pointer;
+    }
+
+    .ai-kb-item input {
+      flex: 0 0 auto;
+      width: 15px;
+      height: 15px;
+      margin: 2px 0 0;
+      accent-color: #5ee7ff;
+    }
+
+    .ai-kb-item-main {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .ai-kb-item-head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .ai-kb-item-term {
+      color: #eaf2ff;
+      font-size: 11px;
+      font-weight: 650;
+    }
+
+    .ai-kb-item-category {
+      color: #8fdce9;
+      font-size: 8px;
+    }
+
+    .ai-kb-item-definition {
+      margin: 3px 0 0;
+      color: #7f8fad;
+      font-size: 9px;
+      line-height: 1.5;
+    }
+
+    .ai-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .ai-actions button {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .ai-loading {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 14px;
+      padding: 12px;
+      border: 1px solid rgba(94, 231, 255, .15);
+      border-radius: 13px;
+      background: rgba(94, 231, 255, .045);
+      color: #a9ecf8;
+      font-size: 10px;
+    }
+
+    .ai-spinner {
+      width: 14px;
+      height: 14px;
+      animation: aiSpin .9s linear infinite;
+      border: 2px solid rgba(94, 231, 255, .2);
+      border-top-color: #5ee7ff;
+      border-radius: 50%;
+    }
+
+    @keyframes aiSpin {
+      to { transform: rotate(360deg); }
+    }
+
+    .ai-report {
+      margin-top: 14px;
+      padding: 14px;
+      border: 1px solid rgba(158, 140, 255, .17);
+      border-radius: 16px;
+      background:
+        radial-gradient(circle at 100% 0%, rgba(158, 140, 255, .07), transparent 45%),
+        rgba(255, 255, 255, .025);
+      color: #d5e1f8;
+      font-size: 11px;
+      line-height: 1.72;
+      transition: opacity .2s ease;
+    }
+
+    .ai-report.is-stale {
+      opacity: .62;
+    }
+
+    .ai-report h3,
+    .ai-report h4,
+    .ai-report h5 {
+      margin: 14px 0 7px;
+      color: #f2f8ff;
+      font-weight: 720;
+      line-height: 1.4;
+    }
+
+    .ai-report h3 {
+      font-size: 14px;
+    }
+
+    .ai-report h4 {
+      font-size: 12px;
+    }
+
+    .ai-report h5 {
+      font-size: 11px;
+    }
+
+    .ai-report h3:first-child,
+    .ai-report h4:first-child,
+    .ai-report h5:first-child {
+      margin-top: 0;
+    }
+
+    .ai-report p {
+      margin: 0 0 9px;
+    }
+
+    .ai-report ul,
+    .ai-report ol {
+      margin: 0 0 10px;
+      padding-left: 19px;
+    }
+
+    .ai-report li {
+      margin: 0 0 5px;
+    }
+
+    .ai-report strong {
+      color: #f3fbff;
+      font-weight: 700;
+    }
+
     @media (min-width: 521px) {
       .app {
         box-shadow: 0 0 0 1px rgba(128, 160, 255, .06), 0 36px 120px rgba(0, 0, 0, .65);
@@ -1277,24 +2402,29 @@
 
     @media (max-width: 360px) {
       .tree-scene {
-        height: 462px;
+        height: 472px;
       }
 
       .leaf {
-        height: 108px;
+        height: 118px;
+        padding-top: 9px;
       }
 
-      .leaf-row {
-        bottom: 0;
-      }
-
-      .node--greeted { top: 105px; }
-      .node--asked { top: 178px; }
-      .node--notOpened,
-      .node--cardSuccess { top: 252px; }
+      .node--greeted { top: 108px; }
+      .node--asked { top: 182px; }
+      .node--cardSuccess { top: 256px; }
 
       .leaf-count {
-        font-size: 22px;
+        font-size: 20px;
+      }
+
+      .leaf-label {
+        min-height: 40px;
+        font-size: 8px;
+      }
+
+      .intraday-meta {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
       }
     }
 
@@ -1331,11 +2461,24 @@
         </span>
         <h1 class="brand-name">开卡记录</h1>
       </div>
-      <span class="storage-badge" id="storageBadge">仅本机</span>
+      <div class="topbar-actions">
+        <button class="topbar-ai" id="recordAiButton" type="button" aria-label="用 AI 分析当前记录">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 3l1.6 5.2L19 10l-5.4 1.8L12 17l-1.6-5.2L5 10l5.4-1.8L12 3Z"
+              stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>
+            <path d="M18.5 15.5l.7 2.3 2.3.7-2.3.7-.7 2.3-.7-2.3-2.3-.7 2.3-.7.7-2.3Z"
+              stroke="currentColor" stroke-width="1.1" stroke-linejoin="round"/>
+          </svg>
+          <span>AI</span>
+        </button>
+        <span class="storage-badge" id="storageBadge">仅本机</span>
+      </div>
     </header>
 
     <div class="storage-alert" id="storageAlert" role="alert" hidden></div>
 
+    <main class="views">
+      <section class="view" id="view-record" aria-label="记录">
     <section class="context" aria-label="日期与地点">
       <div class="date-row">
         <button class="nav-button" id="prevDate" type="button" aria-label="前一天">
@@ -1374,10 +2517,15 @@
 
     <p class="location-notice" id="locationNotice">先选择今天的地点，再开始计数</p>
 
-    <section class="board" aria-label="客户转化二叉树">
+    <section class="board" aria-label="客户转化树">
       <div class="board-head">
         <h2 class="board-title">客户转化树</h2>
         <span class="board-hint">轻点 +1 · 双击 −1</span>
+      </div>
+      <div class="branch-legend" aria-hidden="true">
+        <span><i style="--dot:#9e8cff"></i>已打招呼</span>
+        <span><i style="--dot:#5ee7ff"></i>未打招呼</span>
+        <span><i style="--dot:#ff7a7a"></i>草泥马</span>
       </div>
 
       <div class="tree-scene" id="treeScene">
@@ -1409,17 +2557,18 @@
           <span class="node-value" data-node-count>0</span>
         </div>
 
-        <div class="node node--small node--notOpened" data-node="notOpened">
-          <span class="node-label">未开卡</span>
-          <span class="node-value" data-node-count>0</span>
-        </div>
-
         <div class="node node--small node--cardSuccess" data-node="cardSuccess">
           <span class="node-label">开卡成功</span>
           <span class="node-value" data-node-count>0</span>
         </div>
 
         <div class="leaf-row">
+          <button class="leaf leaf--caonima" type="button" data-leaf="caonima" data-node="caonima"
+            aria-label="草泥马，当前 0。单击加一，双击减一。">
+            <span class="leaf-count" data-node-count>0</span>
+            <span class="leaf-label">草泥马</span>
+          </button>
+
           <button class="leaf leaf--refused" type="button" data-leaf="refused" data-node="refused"
             aria-label="拒绝开卡，当前 0。单击加一，双击减一。">
             <span class="leaf-count" data-node-count>0</span>
@@ -1427,9 +2576,9 @@
           </button>
 
           <button class="leaf leaf--abandoned" type="button" data-leaf="abandoned" data-node="abandoned"
-            aria-label="开卡中途报废，当前 0。单击加一，双击减一。">
+            aria-label="开卡中途失败，当前 0。单击加一，双击减一。">
             <span class="leaf-count" data-node-count>0</span>
-            <span class="leaf-label">开卡<br>中途报废</span>
+            <span class="leaf-label">开卡<br>中途失败</span>
           </button>
 
           <button class="leaf leaf--success" type="button" data-leaf="success" data-node="success"
@@ -1453,13 +2602,255 @@
           <button class="leaf leaf--notGreeted" type="button" data-leaf="notGreeted" data-node="notGreeted"
             aria-label="未打招呼，当前 0。单击加一，双击减一。">
             <span class="leaf-count" data-node-count>0</span>
-            <span class="leaf-label">未打招呼</span>
+            <span class="leaf-label">未打<br>招呼</span>
           </button>
         </div>
       </div>
     </section>
 
     <p class="footnote">仅保存在本机 · 数据不会上传</p>
+      </section>
+
+      <section class="view view--page" id="view-analysis" aria-label="分析" hidden>
+        <div class="page-head">
+          <div>
+            <p class="page-kicker">DATA VIEW</p>
+            <h2 class="page-title">分析</h2>
+          </div>
+          <p class="page-desc">按日 / 周 / 月查看新增与当前数量，可按场景筛选。</p>
+        </div>
+
+        <button class="primary-button ai-main-button" id="analysisAiButton" type="button">
+          <span class="ai-spark" aria-hidden="true">✦</span>
+          AI 分析当前数据
+        </button>
+
+        <section class="panel" aria-label="分析筛选">
+          <div class="segmented" id="analysisGranularity" role="group" aria-label="统计粒度">
+            <button type="button" data-granularity="day">日</button>
+            <button type="button" data-granularity="week">周</button>
+            <button type="button" data-granularity="month">月</button>
+          </div>
+          <div class="filter-grid">
+            <label class="field" for="analysisStart">开始日期
+              <input class="field-input" id="analysisStart" type="date">
+            </label>
+            <label class="field" for="analysisEnd">结束日期
+              <input class="field-input" id="analysisEnd" type="date">
+            </label>
+          </div>
+          <div class="quick-ranges" id="analysisQuickRanges" aria-label="快捷时间范围">
+            <button type="button" data-range="today">今天</button>
+            <button type="button" data-range="7d">近 7 天</button>
+            <button type="button" data-range="week">本周</button>
+            <button type="button" data-range="month">本月</button>
+            <button type="button" data-range="8w">近 8 周</button>
+            <button type="button" data-range="6m">近 6 月</button>
+          </div>
+          <label class="field field--wide" for="analysisScene">场景
+            <select class="field-input" id="analysisScene"></select>
+          </label>
+        </section>
+
+        <div class="metric-grid" id="analysisSummary" aria-live="polite"></div>
+        <p class="chart-note" id="analysisNote"></p>
+
+        <section class="panel chart-card">
+          <div class="chart-head">
+            <div>
+              <h3 class="chart-title">数量趋势</h3>
+              <div class="chart-legend">
+                <span class="legend-item"><i class="legend-line" style="--dot:#5ee7ff"></i>新增次数</span>
+                <span class="legend-item"><i class="legend-dot" style="--dot:#8bea6b"></i>当前数量</span>
+              </div>
+            </div>
+          </div>
+          <div class="chart" id="trendChart"></div>
+          <p class="chart-note">新增次数只统计 +1；当前数量是 −1 修正后的最终值。</p>
+        </section>
+
+        <section class="panel chart-card">
+          <div class="chart-head">
+            <div>
+              <h3 class="chart-title">分叶子明细</h3>
+              <div class="chart-legend">
+                <span class="legend-item"><i class="legend-dot" style="--dot:#9e8cff"></i>当前</span>
+                <span class="legend-item"><i class="legend-dot" style="--dot:#5ee7ff"></i>新增</span>
+              </div>
+            </div>
+          </div>
+          <div class="stat-list" id="leafBreakdown"></div>
+        </section>
+
+        <section class="panel chart-card">
+          <div class="chart-head">
+            <div>
+              <h3 class="chart-title">场景对比</h3>
+              <p class="chart-note" style="margin-top:2px">所选日期范围内，各场景的当前数量与新增次数。</p>
+            </div>
+          </div>
+          <div class="stat-list" id="sceneBreakdown"></div>
+        </section>
+
+        <section class="panel chart-card">
+          <div class="chart-head">
+            <div>
+              <h3 class="chart-title">转化漏斗</h3>
+              <div class="chart-legend">
+                <span class="legend-item"><i class="legend-dot" style="--dot:#5ee7ff"></i>当前数量</span>
+                <span class="legend-item"><i class="legend-dot" style="--dot:#8bea6b"></i>相对上一层</span>
+              </div>
+            </div>
+          </div>
+          <div class="funnel" id="funnelBreakdown"></div>
+          <p class="chart-note" id="funnelNote"></p>
+        </section>
+
+        <section class="panel chart-card">
+          <div class="chart-head">
+            <div>
+              <h3 class="chart-title">时间效率</h3>
+              <div class="chart-legend">
+                <span class="legend-item"><i class="legend-dot" style="--dot:#5ee7ff"></i>24 小时内新增次数</span>
+              </div>
+            </div>
+          </div>
+          <div class="intraday-meta" id="timeMeta"></div>
+          <div class="chart" id="timeChart"></div>
+          <p class="chart-note" id="timeNote"></p>
+        </section>
+
+        <section class="panel chart-card">
+          <div class="chart-head">
+            <div>
+              <h3 class="chart-title">当天分时</h3>
+              <div class="chart-legend">
+                <span class="legend-item"><i class="legend-line" style="--dot:#5ee7ff"></i>累计新增</span>
+              </div>
+            </div>
+          </div>
+          <div class="intraday-controls">
+            <label class="field" for="intradayDate">日期
+              <input class="field-input" id="intradayDate" type="date">
+            </label>
+            <label class="field" for="intradayLeaf">叶子
+              <select class="field-input" id="intradayLeaf"></select>
+            </label>
+          </div>
+          <div class="intraday-meta" id="intradayMeta"></div>
+          <div class="chart" id="intradayChart"></div>
+          <p class="chart-note" id="intradayNote"></p>
+        </section>
+      </section>
+
+      <section class="view view--page" id="view-knowledge" aria-label="知识库" hidden>
+        <div class="page-head">
+          <div>
+            <p class="page-kicker">KNOWLEDGE</p>
+            <h2 class="page-title">知识库</h2>
+          </div>
+          <p class="page-desc">业务定义、指标口径和树关系；AI 分析时会自动匹配相关词条。</p>
+        </div>
+        <div class="kb-toolbar">
+          <input class="text-input" id="kbSearch" type="search" placeholder="搜索术语、定义或别名" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="搜索知识库">
+          <button class="primary-button kb-add" id="kbAddButton" type="button">新增</button>
+        </div>
+        <div class="kb-chips" id="kbCategoryChips" aria-label="知识分类"></div>
+        <p class="kb-count" id="kbCount"></p>
+        <div class="kb-list" id="kbList"></div>
+      </section>
+
+      <section class="view view--page" id="view-settings" aria-label="设置" hidden>
+        <div class="page-head">
+          <div>
+            <p class="page-kicker">SETTINGS</p>
+            <h2 class="page-title">设置</h2>
+          </div>
+          <p class="page-desc">地点标签、备份、AI 与本机数据。</p>
+        </div>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h3 class="panel-title">地点标签</h3>
+          </div>
+          <p class="panel-sub">每天只能选择一个地点；它同时作为分析里的“场景”。</p>
+          <div class="settings-actions">
+            <button class="ghost-button" id="settingsTagManager" type="button">管理地点标签</button>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h3 class="panel-title">数据备份</h3>
+          </div>
+          <p class="panel-sub">导出包含每天计数、+1 时间事件、知识库和地点标签；不包含任何 AI 密钥。</p>
+          <div class="settings-actions">
+            <button class="primary-button" id="exportBackupButton" type="button">导出完整备份</button>
+            <label class="ghost-button file-button" for="importBackupInput">导入备份文件
+              <input id="importBackupInput" type="file" accept="application/json,.json" hidden>
+            </label>
+          </div>
+          <p class="form-status" id="backupStatus" role="status" hidden></p>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h3 class="panel-title">AI 分析</h3>
+          </div>
+          <p class="panel-sub">密钥只保存在这台设备，不进入备份文件。</p>
+          <p class="storage-summary" id="aiStatusSummary">尚未配置</p>
+          <div class="settings-actions">
+            <button class="ghost-button" id="aiConfigButton" type="button">配置 AI</button>
+            <button class="ghost-button" id="clearAiKeyButton" type="button">清除当前密钥</button>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h3 class="panel-title">本机数据</h3>
+          </div>
+          <p class="storage-summary" id="storageSummary">正在读取本机数据…</p>
+          <p class="storage-detail" id="storageDetail"></p>
+          <p class="chart-note">数据只保存在这台设备的浏览器里。清除网站数据、删除主屏幕图标或更换手机都会丢失；请定期导出备份。</p>
+        </section>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="主导航">
+      <button type="button" class="is-active" data-view="record" aria-current="page">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 20V12M12 12L6 7.5M12 12L18 7.5M6 7.5L3 3.5M6 7.5L9 3.5M18 7.5L15 3.5M18 7.5L21 3.5"
+            stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="12" cy="20" r="1.2" fill="currentColor"/>
+          <circle cx="6" cy="7.5" r="1.1" fill="currentColor"/>
+          <circle cx="18" cy="7.5" r="1.1" fill="currentColor"/>
+        </svg>
+        <span class="bottom-nav-label">记录</span>
+      </button>
+      <button type="button" data-view="analysis">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M4 19V5M4 19H20" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+          <path d="M8 15V11M12 15V7M16 15V9M20 15V13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <span class="bottom-nav-label">分析</span>
+      </button>
+      <button type="button" data-view="knowledge">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M5 5.5C5 4.4 5.9 3.5 7 3.5H19V18H7C5.9 18 5 18.9 5 20V5.5Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+          <path d="M5 18C5 16.9 5.9 16 7 16H19M8.5 7.5H15.5M8.5 11H15.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+        </svg>
+        <span class="bottom-nav-label">知识库</span>
+      </button>
+      <button type="button" data-view="settings">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M4 7H20M4 12H20M4 17H20" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+          <circle cx="9" cy="7" r="2" fill="#0a1020" stroke="currentColor" stroke-width="1.4"/>
+          <circle cx="15" cy="12" r="2" fill="#0a1020" stroke="currentColor" stroke-width="1.4"/>
+          <circle cx="8" cy="17" r="2" fill="#0a1020" stroke="currentColor" stroke-width="1.4"/>
+        </svg>
+        <span class="bottom-nav-label">设置</span>
+      </button>
+    </nav>
   </div>
 
   <dialog class="sheet" id="tagPicker" aria-labelledby="tagPickerTitle">
@@ -1515,6 +2906,177 @@
     </div>
   </dialog>
 
+  <dialog class="sheet sheet--tall" id="kbEditor" aria-labelledby="kbEditorTitle">
+    <div class="sheet-grab" aria-hidden="true"></div>
+    <div class="sheet-head">
+      <div>
+        <p class="sheet-kicker">知识词条</p>
+        <h2 class="sheet-title" id="kbEditorTitle">新增知识</h2>
+      </div>
+      <button class="icon-button" type="button" data-close-dialog="kbEditor" aria-label="关闭">×</button>
+    </div>
+    <form class="sheet-body" id="kbForm" novalidate>
+      <label class="form-field" for="kbTerm">
+        <span>术语 *</span>
+        <input class="text-input" id="kbTerm" type="text" maxlength="60" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+      </label>
+      <label class="form-field" for="kbCategory">
+        <span>分类</span>
+        <input class="text-input" id="kbCategory" type="text" maxlength="30" list="kbCategoryList" autocomplete="off">
+      </label>
+      <label class="form-field" for="kbAliases">
+        <span>别名 / 关键词（用逗号分隔）</span>
+        <input class="text-input" id="kbAliases" type="text" maxlength="200" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+      </label>
+      <label class="form-field" for="kbDefinition">
+        <span>定义 *</span>
+        <textarea class="text-area" id="kbDefinition" maxlength="4000" rows="4"></textarea>
+      </label>
+      <label class="form-field" for="kbNotes">
+        <span>备注（可选）</span>
+        <textarea class="text-area" id="kbNotes" maxlength="2000" rows="3"></textarea>
+      </label>
+      <p class="form-error" id="kbFormError" role="alert" hidden></p>
+      <div class="editor-actions">
+        <button class="ghost-button" id="kbCancel" type="button">取消</button>
+        <button class="primary-button" type="submit">保存</button>
+      </div>
+      <datalist id="kbCategoryList"></datalist>
+    </form>
+  </dialog>
+
+  <dialog class="sheet" id="aiConfigDialog" aria-labelledby="aiConfigTitle">
+    <div class="sheet-grab" aria-hidden="true"></div>
+    <div class="sheet-head">
+      <div>
+        <p class="sheet-kicker">模型连接</p>
+        <h2 class="sheet-title" id="aiConfigTitle">配置 AI</h2>
+      </div>
+      <button class="icon-button" type="button" data-close-dialog="aiConfigDialog" aria-label="关闭">×</button>
+    </div>
+    <form class="sheet-body" id="aiConfigForm" novalidate>
+      <label class="form-field" for="aiProvider">
+        <span>服务商</span>
+        <select class="field-input" id="aiProvider">
+          <option value="deepseek">DeepSeek</option>
+          <option value="openrouter">OpenRouter</option>
+          <option value="custom">自定义 OpenAI 兼容接口</option>
+        </select>
+      </label>
+      <label class="form-field" for="aiBaseUrl">
+        <span>Base URL</span>
+        <input class="text-input" id="aiBaseUrl" type="url" placeholder="https://api.deepseek.com" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+      </label>
+      <label class="form-field" for="aiModel">
+        <span>模型</span>
+        <input class="text-input" id="aiModel" type="text" placeholder="deepseek-flash" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+      </label>
+      <label class="form-field" for="aiApiKey">
+        <span>API 密钥</span>
+        <input class="text-input" id="aiApiKey" type="password" placeholder="粘贴 API 密钥" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+      </label>
+      <p class="chart-note" id="aiKeyStatus"></p>
+      <p class="form-error" id="aiConfigError" role="alert" hidden></p>
+      <div class="editor-actions">
+        <button class="ghost-button" id="aiClearKeyButton" type="button">清除密钥</button>
+        <button class="primary-button" type="submit">保存</button>
+      </div>
+      <p class="chart-note">密钥只保存在本机 localStorage，不写入备份，也不会发给除所选服务商之外的任何服务器。DeepSeek 和 OpenRouter 都支持浏览器直连。</p>
+    </form>
+  </dialog>
+
+  <dialog class="sheet sheet--tall ai-sheet" id="aiSheet" aria-labelledby="aiSheetTitle">
+    <div class="sheet-grab" aria-hidden="true"></div>
+    <div class="sheet-head">
+      <div>
+        <p class="sheet-kicker">AI 分析</p>
+        <h2 class="sheet-title" id="aiSheetTitle">分析当前数据</h2>
+      </div>
+      <button class="icon-button" type="button" data-close-dialog="aiSheet" aria-label="关闭">×</button>
+    </div>
+    <div class="sheet-body">
+      <div class="ai-config-line">
+        <span>当前模型：<strong id="aiSheetModel">—</strong></span>
+        <button class="row-button" id="aiSheetConfigButton" type="button">配置</button>
+      </div>
+      <p class="ai-key-warning" id="aiKeyWarning" hidden>尚未配置 API 密钥。点击“配置”后再生成分析。</p>
+      <p class="chart-note">只发送本次范围内的聚合指标和选中的知识，不发送逐条点击流水。</p>
+
+      <div class="filter-grid">
+        <label class="field" for="aiStart">开始日期
+          <input class="field-input" id="aiStart" type="date">
+        </label>
+        <label class="field" for="aiEnd">结束日期
+          <input class="field-input" id="aiEnd" type="date">
+        </label>
+      </div>
+      <div class="filter-grid" style="margin-top:8px">
+        <label class="field" for="aiScene">场景
+          <select class="field-input" id="aiScene"></select>
+        </label>
+        <label class="field" for="aiGranularity">趋势粒度
+          <select class="field-input" id="aiGranularity">
+            <option value="day">日</option>
+            <option value="week">周</option>
+            <option value="month">月</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="ai-section">
+        <div class="ai-section-head">
+          <span>参与分析的指标</span>
+        </div>
+        <div class="ai-metric-grid" id="aiMetricOptions">
+          <label class="ai-check"><input type="checkbox" value="trend" checked> 数量趋势</label>
+          <label class="ai-check"><input type="checkbox" value="leaves" checked> 分叶子明细</label>
+          <label class="ai-check"><input type="checkbox" value="scenes" checked> 场景对比</label>
+          <label class="ai-check"><input type="checkbox" value="funnel" checked> 转化漏斗</label>
+          <label class="ai-check"><input type="checkbox" value="time" checked> 时间效率与时段</label>
+        </div>
+        <p class="chart-note">汇总数据始终会发送；未勾选的指标不会发送。</p>
+      </div>
+
+      <div class="ai-section">
+        <div class="ai-section-head">
+          <span>本次使用的知识</span>
+          <span class="ai-kb-actions">
+            <button class="row-button" id="aiKbSelectAll" type="button">全选</button>
+            <button class="row-button" id="aiKbSelectNone" type="button">清空</button>
+          </span>
+        </div>
+        <p class="chart-note" id="aiKbCount"></p>
+        <div class="ai-kb-list" id="aiKbList"></div>
+      </div>
+
+      <label class="field" for="aiFocus">想重点问什么（可选）
+        <input class="field-input" id="aiFocus" type="text" maxlength="200" placeholder="例如：这周哪个场景最值得继续？" autocomplete="off">
+      </label>
+      <p class="form-error" id="aiError" role="alert" hidden></p>
+      <div class="ai-actions">
+        <button class="primary-button" id="aiGenerateButton" type="button">生成分析</button>
+        <button class="ghost-button" id="aiCopyButton" type="button" hidden>复制报告</button>
+      </div>
+      <div class="ai-loading" id="aiLoading" hidden>
+        <span class="ai-spinner" aria-hidden="true"></span>
+        正在请求模型，请稍候…
+      </div>
+      <div class="ai-report" id="aiReport" hidden></div>
+      <p class="chart-note" id="aiReportNote" hidden></p>
+    </div>
+  </dialog>
+
+  <dialog class="confirm-dialog" id="importDialog" aria-labelledby="importTitle">
+    <h2 id="importTitle">导入备份</h2>
+    <p id="importSummary"></p>
+    <p class="chart-note" id="importWarning"></p>
+    <div class="confirm-actions stack">
+      <button class="ghost-button" id="importCancel" type="button">取消</button>
+      <button class="primary-button" id="importMerge" type="button">只补缺失</button>
+      <button class="danger-button" id="importOverwrite" type="button">覆盖全部</button>
+    </div>
+  </dialog>
+
   <dialog class="confirm-dialog" id="confirmDialog" aria-labelledby="confirmTitle">
     <h2 id="confirmTitle">删除地点标签？</h2>
     <p id="confirmMessage"></p>
@@ -1530,15 +3092,18 @@
     (() => {
       'use strict';
 
-      const STORAGE_KEY = 'card-sales-record:v2';
+      const STORAGE_KEY = 'card-sales-record:v3';
+      const LEGACY_STORAGE_KEY = 'card-sales-record:v2';
       const DOUBLE_TAP_MS = 300;
       const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
       const WEEKDAYS = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+      const STORAGE_WARN_CHARS = 4000000;
 
-      const LEAF_KEYS = ['refused', 'abandoned', 'success', 'fail', 'noInterest', 'notGreeted'];
+      const LEAF_KEYS = ['caonima', 'refused', 'abandoned', 'success', 'fail', 'noInterest', 'notGreeted'];
       const LEAF_LABELS = {
+        caonima: '草泥马',
         refused: '拒绝开卡',
-        abandoned: '开卡中途报废',
+        abandoned: '开卡中途失败',
         success: '进件成功',
         fail: '进件失败',
         noInterest: '客户毫无兴趣',
@@ -1549,7 +3114,6 @@
         total: '总客户',
         greeted: '已打招呼',
         asked: '客户有过询问',
-        notOpened: '未开卡',
         cardSuccess: '开卡成功'
       };
 
@@ -1557,8 +3121,8 @@
         total: '#5ee7ff',
         greeted: '#9e8cff',
         asked: '#6ea8ff',
-        notOpened: '#ffd166',
         cardSuccess: '#8bea6b',
+        caonima: '#ff7a7a',
         refused: '#ffb454',
         abandoned: '#ff8a4c',
         success: '#8bea6b',
@@ -1570,15 +3134,58 @@
       const CONNECTIONS = [
         ['total', 'greeted'],
         ['total', 'notGreeted'],
+        ['total', 'caonima'],
         ['greeted', 'asked'],
         ['greeted', 'noInterest'],
-        ['asked', 'notOpened'],
+        ['asked', 'refused'],
+        ['asked', 'abandoned'],
         ['asked', 'cardSuccess'],
-        ['notOpened', 'refused'],
-        ['notOpened', 'abandoned'],
         ['cardSuccess', 'success'],
         ['cardSuccess', 'fail']
       ];
+
+      const KB_CATEGORIES = ['节点定义', '业务术语', '指标口径', '结构关系', '数据规则', '术语说明', '补充知识'];
+
+      const AI_STORAGE_KEY = 'card-sales-record:ai';
+      const AI_PROVIDER_PRESETS = {
+        deepseek: {
+          label: 'DeepSeek',
+          baseUrl: 'https://api.deepseek.com',
+          model: 'deepseek-flash'
+        },
+        openrouter: {
+          label: 'OpenRouter',
+          baseUrl: 'https://openrouter.ai/api/v1',
+          model: 'deepseek/deepseek-chat'
+        },
+        custom: {
+          label: '自定义接口',
+          baseUrl: '',
+          model: ''
+        }
+      };
+      const AI_METRIC_LABELS = {
+        trend: '数量趋势',
+        leaves: '分叶子明细',
+        scenes: '场景对比',
+        funnel: '转化漏斗',
+        time: '时间效率与时段分布'
+      };
+      const AI_SYSTEM_PROMPT = [
+        '你是一个只服务于个人的信用卡开卡销售分析助手。你的任务是根据用户提供的聚合指标、数据规则和知识库，给出具体、可执行的销售动作建议。',
+        '必须遵守：',
+        '1. 只使用提供的数据和知识库，不编造数字、日期、场景或客户；数据不足时要明确说明。',
+        '2. 严格区分“新增次数”（只统计 +1 事件）和“当前数量”（经 −1 修正后的最终值）。两者可能不一致，不能混为一谈。',
+        '3. 严格区分“开卡中途失败”（进入了办卡流程但中途失败）和“进件失败”（开卡成功后分中心审批不通过）。',
+        '4. 旧数据没有时间明细时，不要推测具体几点或活跃时段；只有提供时间数据时才分析时间规律。',
+        '5. 知识库是术语口径的权威来源；如果知识库与你的常识冲突，以知识库为准。',
+        '6. 周按周一至周日，月按自然月；每天独立统计，周/月直接相加，不做跨日客户去重。',
+        '7. 不评价客户个人信用，不建议违规营销；只分析用户自己的销售动作。',
+        '8. 建议要具体到场景、叶子、时段或转化环节，并引用数据中的数字；不要写空泛的“多沟通、多复盘”。',
+        '9. 样本量小的时候要说明不确定性，不要给出过度自信的结论。',
+        '10. 使用中文，按标题和短列表输出，不要使用 Markdown 表格，方便手机阅读。',
+        '建议输出结构：结论摘要、趋势与异常、转化漏斗瓶颈、时间规律、可执行建议、数据限制。用户没有选择的指标，不要编造对应内容。'
+      ].join('\n');
 
       const TAG_PALETTE = [
         '#ffb454', '#8bea6b', '#5ee7ff', '#b48cff',
@@ -1645,6 +3252,104 @@
       const confirmOk = document.getElementById('confirmOk');
       const confirmCancel = document.getElementById('confirmCancel');
 
+      const views = Array.from(document.querySelectorAll('.view'));
+      const navButtons = Array.from(document.querySelectorAll('.bottom-nav [data-view]'));
+
+      const analysisGranularity = document.getElementById('analysisGranularity');
+      const analysisGranularityButtons = Array.from(
+        analysisGranularity.querySelectorAll('[data-granularity]')
+      );
+      const analysisStart = document.getElementById('analysisStart');
+      const analysisEnd = document.getElementById('analysisEnd');
+      const analysisQuickRanges = document.getElementById('analysisQuickRanges');
+      const analysisQuickButtons = Array.from(analysisQuickRanges.querySelectorAll('[data-range]'));
+      const analysisScene = document.getElementById('analysisScene');
+      const analysisSummary = document.getElementById('analysisSummary');
+      const analysisNote = document.getElementById('analysisNote');
+      const trendChart = document.getElementById('trendChart');
+      const leafBreakdown = document.getElementById('leafBreakdown');
+      const sceneBreakdown = document.getElementById('sceneBreakdown');
+      const intradayDate = document.getElementById('intradayDate');
+      const intradayLeaf = document.getElementById('intradayLeaf');
+      const intradayMeta = document.getElementById('intradayMeta');
+      const intradayChart = document.getElementById('intradayChart');
+      const intradayNote = document.getElementById('intradayNote');
+
+      const kbSearch = document.getElementById('kbSearch');
+      const kbAddButton = document.getElementById('kbAddButton');
+      const kbCategoryChips = document.getElementById('kbCategoryChips');
+      const kbCount = document.getElementById('kbCount');
+      const kbList = document.getElementById('kbList');
+      const kbEditor = document.getElementById('kbEditor');
+      const kbForm = document.getElementById('kbForm');
+      const kbEditorTitle = document.getElementById('kbEditorTitle');
+      const kbTerm = document.getElementById('kbTerm');
+      const kbCategory = document.getElementById('kbCategory');
+      const kbAliases = document.getElementById('kbAliases');
+      const kbDefinition = document.getElementById('kbDefinition');
+      const kbNotes = document.getElementById('kbNotes');
+      const kbFormError = document.getElementById('kbFormError');
+      const kbCancel = document.getElementById('kbCancel');
+      const kbCategoryList = document.getElementById('kbCategoryList');
+
+      const settingsTagManager = document.getElementById('settingsTagManager');
+      const exportBackupButton = document.getElementById('exportBackupButton');
+      const importBackupInput = document.getElementById('importBackupInput');
+      const backupStatus = document.getElementById('backupStatus');
+      const storageSummary = document.getElementById('storageSummary');
+      const storageDetail = document.getElementById('storageDetail');
+
+      const importDialog = document.getElementById('importDialog');
+      const importSummary = document.getElementById('importSummary');
+      const importWarning = document.getElementById('importWarning');
+      const importCancel = document.getElementById('importCancel');
+      const importMerge = document.getElementById('importMerge');
+      const importOverwrite = document.getElementById('importOverwrite');
+
+      const funnelBreakdown = document.getElementById('funnelBreakdown');
+      const funnelNote = document.getElementById('funnelNote');
+      const timeMeta = document.getElementById('timeMeta');
+      const timeChart = document.getElementById('timeChart');
+      const timeNote = document.getElementById('timeNote');
+
+      const recordAiButton = document.getElementById('recordAiButton');
+      const analysisAiButton = document.getElementById('analysisAiButton');
+
+      const aiConfigButton = document.getElementById('aiConfigButton');
+      const clearAiKeyButton = document.getElementById('clearAiKeyButton');
+      const aiStatusSummary = document.getElementById('aiStatusSummary');
+      const aiConfigDialog = document.getElementById('aiConfigDialog');
+      const aiConfigForm = document.getElementById('aiConfigForm');
+      const aiProvider = document.getElementById('aiProvider');
+      const aiBaseUrl = document.getElementById('aiBaseUrl');
+      const aiModel = document.getElementById('aiModel');
+      const aiApiKey = document.getElementById('aiApiKey');
+      const aiKeyStatus = document.getElementById('aiKeyStatus');
+      const aiConfigError = document.getElementById('aiConfigError');
+      const aiClearKeyButton = document.getElementById('aiClearKeyButton');
+
+      const aiSheet = document.getElementById('aiSheet');
+      const aiSheetModel = document.getElementById('aiSheetModel');
+      const aiSheetConfigButton = document.getElementById('aiSheetConfigButton');
+      const aiKeyWarning = document.getElementById('aiKeyWarning');
+      const aiStart = document.getElementById('aiStart');
+      const aiEnd = document.getElementById('aiEnd');
+      const aiScene = document.getElementById('aiScene');
+      const aiGranularity = document.getElementById('aiGranularity');
+      const aiMetricOptions = document.getElementById('aiMetricOptions');
+      const aiMetricCheckboxes = Array.from(aiMetricOptions.querySelectorAll('input[type="checkbox"]'));
+      const aiKbList = document.getElementById('aiKbList');
+      const aiKbCount = document.getElementById('aiKbCount');
+      const aiKbSelectAll = document.getElementById('aiKbSelectAll');
+      const aiKbSelectNone = document.getElementById('aiKbSelectNone');
+      const aiFocus = document.getElementById('aiFocus');
+      const aiError = document.getElementById('aiError');
+      const aiGenerateButton = document.getElementById('aiGenerateButton');
+      const aiCopyButton = document.getElementById('aiCopyButton');
+      const aiLoading = document.getElementById('aiLoading');
+      const aiReport = document.getElementById('aiReport');
+      const aiReportNote = document.getElementById('aiReportNote');
+
       let state = freshState();
       let selectedDate = toDateKey(new Date());
       let todayKey = selectedDate;
@@ -1652,6 +3357,22 @@
       let pickerAction = null;
       let confirmAction = null;
       let resizeObserver = null;
+      let activeView = 'record';
+      let analysisFilters = null;
+      let intradayDateValue = todayKey;
+      let intradayLeafValue = 'all';
+      let kbSearchTerm = '';
+      let kbCategoryFilter = 'all';
+      let editingKbId = null;
+      let pendingImport = null;
+      let aiConfig = defaultAiConfig();
+      let aiFilters = null;
+      let aiMetricSelection = { trend: true, leaves: true, scenes: true, funnel: true, time: true };
+      let aiKbSelection = new Map();
+      let aiReportText = '';
+      let aiReportStale = false;
+      let aiLoadingState = false;
+      let aiConfigReturnToSheet = false;
 
       /* ---------- 日期工具 ---------- */
 
@@ -1698,22 +3419,242 @@
       /* ---------- 数据结构 ---------- */
 
       function emptyCounts() {
-        return {
-          refused: 0,
-          abandoned: 0,
-          success: 0,
-          fail: 0,
-          noInterest: 0,
-          notGreeted: 0
-        };
+        const result = {};
+        LEAF_KEYS.forEach((key) => {
+          result[key] = 0;
+        });
+        return result;
+      }
+
+      function emptyAdds() {
+        const result = {};
+        LEAF_KEYS.forEach((key) => {
+          result[key] = [];
+        });
+        return result;
       }
 
       function freshState() {
         return {
-          version: 2,
+          version: 3,
           tags: DEFAULT_TAGS.map((tag) => ({ ...tag })),
-          days: {}
+          days: {},
+          kb: seedKnowledgeBase()
         };
+      }
+
+      function seedKnowledgeBase() {
+        const now = new Date().toISOString();
+        const entries = [
+          {
+            term: '总客户',
+            category: '节点定义',
+            aliases: ['总客户数', '客户总量'],
+            definition: '我有过把对方当作推销信用卡对象想法的客户。它是当前客户转化树的根节点，数量等于已打招呼、未打招呼、草泥马三个分支之和。',
+            notes: '总客户不是累计唯一客户数；当前系统按天独立记录，周/月汇总也不做跨日去重。'
+          },
+          {
+            term: '已打招呼',
+            category: '节点定义',
+            aliases: ['打过招呼', '接触过'],
+            definition: '我主动或被动接触过的总客户。已打招呼 = 客户有过询问 + 客户毫无兴趣。',
+            notes: '它由下级两个结果相加得到，不单独点击计数。'
+          },
+          {
+            term: '未打招呼',
+            category: '节点定义',
+            aliases: ['没打招呼', '未接触'],
+            definition: '我没有主动或被动接触过的总客户。它是总客户下的独立叶子，不属于已打招呼。',
+            notes: '草泥马是另一个独立分支，不要把它并入未打招呼。'
+          },
+          {
+            term: '草泥马',
+            category: '节点定义',
+            aliases: ['情绪破坏客户', '严重毁情绪'],
+            definition: '我接触过、但严重毁坏我情绪的客户。它是总客户下的独立叶子，单独计数，计入总客户，但不计入已打招呼或未打招呼。',
+            notes: '这是独立分支；如果某人只是未接触，应记未打招呼。'
+          },
+          {
+            term: '客户有过询问',
+            category: '节点定义',
+            aliases: ['有过询问', '询问过', '问过'],
+            definition: '已打招呼的客户中，就办理信用卡接过话题的客户。客户有过询问 = 拒绝开卡 + 开卡中途失败 + 开卡成功。',
+            notes: '只统计已经打过招呼且谈过办卡话题的人。'
+          },
+          {
+            term: '客户毫无兴趣',
+            category: '节点定义',
+            aliases: ['毫无兴趣', '没兴趣'],
+            definition: '已打招呼的客户中，明确拒绝营销、赶时间或其他原因，导致话题没有持续的客户。',
+            notes: '与客户有过询问互斥；只要有过持续办卡话题，应归入客户有过询问一侧。'
+          },
+          {
+            term: '未开卡',
+            category: '术语说明',
+            aliases: ['未成功开卡', '没开成卡'],
+            definition: '“未成功开卡”的统称，包含拒绝开卡和开卡中途失败。它不再是当前转化树上的节点。',
+            notes: '当前树已移除“未开卡”中间节点；请用拒绝开卡、开卡中途失败分别记录。'
+          },
+          {
+            term: '拒绝开卡',
+            category: '节点定义',
+            aliases: ['拒绝办理', '不办卡'],
+            definition: '客户有过询问中，有过持续交谈，但不愿支持我的业务、不愿参与办理信用卡活动或其他原因，没有进入办卡流程的客户。',
+            notes: '关键词是没有进入办卡流程。'
+          },
+          {
+            term: '开卡中途失败',
+            category: '节点定义',
+            aliases: ['开卡中途报废', '办卡失败', '中途失败'],
+            definition: '客户有过询问中，有过持续交谈并进入办卡流程，但中途因为没有身份证、个人信息对不上、征信有逾期等原因，导致办卡流程无法正常进行的客户。',
+            notes: '旧版本名称“开卡中途报废”已统一改为“开卡中途失败”。'
+          },
+          {
+            term: '开卡成功',
+            category: '节点定义',
+            aliases: ['办卡成功', '开卡完成'],
+            definition: '客户有过询问中，完整走完开卡流程的客户。开卡成功 = 进件成功 + 进件失败。',
+            notes: '开卡成功仍需分中心审批，审批结果分成进件成功/进件失败。'
+          },
+          {
+            term: '进件成功',
+            category: '节点定义',
+            aliases: ['审批通过', '进件通过'],
+            definition: '开卡成功的客户中，信用卡在分中心审批通过、成功授予信用卡的客户。',
+            notes: '进件成功是叶子节点。'
+          },
+          {
+            term: '进件失败',
+            category: '节点定义',
+            aliases: ['审批不通过', '进件未过'],
+            definition: '开卡成功的客户中，信用卡在分中心审批不通过、未授予信用卡的客户。',
+            notes: '进件失败是叶子节点；不要和开卡中途失败混淆。'
+          },
+          {
+            term: '开卡',
+            category: '业务术语',
+            aliases: ['办卡', '申请开卡'],
+            definition: '填写客户各种资料信息，并由开卡人员核实的过程。开卡完成后还要提交分中心审批。',
+            notes: '开卡成功不等于进件成功。'
+          },
+          {
+            term: '进件',
+            category: '业务术语',
+            aliases: ['提交进件', '进件审批'],
+            definition: '开卡成功后，把客户资料提交分中心审批的环节；审批通过即授予信用卡，成为进件成功。',
+            notes: '进件发生在开卡成功之后。'
+          },
+          {
+            term: '分中心审批',
+            category: '业务术语',
+            aliases: ['审批', '分中心审核'],
+            definition: '开卡成功后，由分中心对客户资料进行审核，决定是否授予信用卡。审批通过为进件成功，不通过为进件失败。',
+            notes: '由审批结果区分进件成功/进件失败。'
+          },
+          {
+            term: '持续交谈',
+            category: '业务术语',
+            aliases: ['持续沟通', '聊过'],
+            definition: '双方围绕办理信用卡有过持续沟通，不是一句话结束，也不是只礼貌性回应。',
+            notes: '用于区分客户有过询问和客户毫无兴趣。'
+          },
+          {
+            term: '征信',
+            category: '业务术语',
+            aliases: ['信用记录', '征信逾期'],
+            definition: '个人信用记录。征信有逾期等异常，可能导致开卡中途失败或审批不通过。',
+            notes: '征信问题可能发生在开卡流程中，也可能影响分中心审批。'
+          },
+          {
+            term: '新增次数',
+            category: '指标口径',
+            aliases: ['新增', '加一次数', '+1次数'],
+            definition: '对叶子节点执行 +1 的次数，只统计正向新增；双击 −1 只修正当前数量，不留下时间事件。',
+            notes: '新增次数可能大于当前数量，因为之后可能被 −1 修正。趋势图里的“新增次数”均按此口径。'
+          },
+          {
+            term: '当前数量',
+            category: '指标口径',
+            aliases: ['当前值', '净数量', '最终数量'],
+            definition: '叶子节点经 +1 和 −1 修正后的最终数字；树上的所有父节点由叶子当前数量相加得到。',
+            notes: '当前数量不是累计唯一客户数。'
+          },
+          {
+            term: '首次/末次操作',
+            category: '指标口径',
+            aliases: ['首次点击', '末次点击', '首末次'],
+            definition: '所选日期内，第一次和最后一次 +1 事件的时间；当天分时图以这两个时间为左右端点。',
+            notes: '没有 +1 时间事件的旧数据无法计算首次/末次；不是当天第一次打开 App 的时间。'
+          },
+          {
+            term: '场景',
+            category: '指标口径',
+            aliases: ['地点', '场景标签'],
+            definition: '当天的地点标签，例如加油站、马拉松、ETC、地铁。当前规则是一天一个场景。',
+            notes: '当天修改地点会把当天全部记录归到新地点。'
+          },
+          {
+            term: '转化率',
+            category: '指标口径',
+            aliases: ['转化比例', '漏斗转化率'],
+            definition: '某一层的数量除以上一层数量。例如：已打招呼/总客户、客户有过询问/已打招呼、开卡成功/客户有过询问、进件成功/开卡成功。',
+            notes: '分母为 0 时显示“—”，不计算比例。当前按当天独立统计，不做跨日去重。'
+          },
+          {
+            term: '活跃时长',
+            category: '指标口径',
+            aliases: ['操作时长', '活跃时间'],
+            definition: '所选日期内，最后一次 +1 与第一次 +1 之间的时间差。',
+            notes: '只有一次 +1 时活跃时长为 0；旧数据无时间明细时不显示。'
+          },
+          {
+            term: '日/周/月',
+            category: '数据规则',
+            aliases: ['每日', '每周', '每月', '日周月'],
+            definition: '日按自然日；周按周一至周日；月按自然月。每天独立统计，周/月把范围内各天的当前数量和新增次数相加。',
+            notes: '不做跨日客户去重，因此周/月数量不是唯一客户数。'
+          },
+          {
+            term: '当前客户转化树关系',
+            category: '结构关系',
+            aliases: ['树结构', '父子关系', '转化关系'],
+            definition: '总客户 = 已打招呼 + 未打招呼 + 草泥马；已打招呼 = 客户有过询问 + 客户毫无兴趣；客户有过询问 = 拒绝开卡 + 开卡中途失败 + 开卡成功；开卡成功 = 进件成功 + 进件失败。',
+            notes: '“未开卡”不再是节点，只是未成功开卡的统称。所有叶子都在同一平面。'
+          },
+          {
+            term: '时间数据规则',
+            category: '数据规则',
+            aliases: ['时间事件', '时间明细', '历史数据'],
+            definition: '每次 +1 记录本地时间；−1 只改数字。旧版本每天只有汇总数字，没有时间明细；升级后新产生的 +1 才有分时数据。',
+            notes: '不伪造旧数据时间；趋势图的“新增次数”可能和“当前数量”不一致。'
+          },
+          {
+            term: '漏斗',
+            category: '指标口径',
+            aliases: ['转化漏斗', '客户漏斗'],
+            definition: '按总客户→已打招呼→客户有过询问→开卡成功→进件成功的顺序，展示各层数量和相邻层转化率。',
+            notes: '漏斗统计当前数量，不统计 +1 事件；分母为 0 时显示“—”。'
+          },
+          {
+            term: '客户记录去重',
+            category: '数据规则',
+            aliases: ['去重', '唯一客户', '累计客户'],
+            definition: '当前系统不记录客户姓名或唯一身份，不能跨日判断同一客户；每天独立计数，跨日汇总直接相加。',
+            notes: '如果未来要统计唯一客户，需要新增客户标识，并重新设计录入方式和隐私方案。'
+          }
+        ];
+
+        return entries.map((entry, index) => ({
+          id: `kb-seed-${String(index + 1).padStart(2, '0')}`,
+          term: entry.term,
+          category: entry.category,
+          aliases: entry.aliases,
+          definition: entry.definition,
+          notes: entry.notes,
+          source: '预置',
+          createdAt: now,
+          updatedAt: now
+        }));
       }
 
       function clampCount(value) {
@@ -1730,55 +3671,168 @@
         return result;
       }
 
+      function normalizeAdds(input) {
+        const result = emptyAdds();
+        if (!input || typeof input !== 'object') return result;
+
+        LEAF_KEYS.forEach((key) => {
+          if (!Array.isArray(input[key])) return;
+          result[key] = input[key]
+            .map((value) => Number(value))
+            .filter((value) => Number.isFinite(value) && value > 0)
+            .map((value) => Math.trunc(value))
+            .sort((a, b) => a - b);
+        });
+        return result;
+      }
+
+      function normalizeTag(tag, index) {
+        if (!tag || typeof tag.name !== 'string') return null;
+        const name = tag.name.replace(/\s+/g, ' ').trim().slice(0, 10);
+        if (!name) return null;
+        return {
+          id: typeof tag.id === 'string' && tag.id ? tag.id : `tag-restored-${index}`,
+          name,
+          color: typeof tag.color === 'string' && tag.color
+            ? tag.color
+            : TAG_PALETTE[index % TAG_PALETTE.length]
+        };
+      }
+
+      function normalizeKnowledgeEntry(entry, index) {
+        if (!entry || typeof entry !== 'object') return null;
+
+        const term = String(entry.term || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+        const definition = String(entry.definition || '').trim().slice(0, 4000);
+        if (!term || !definition) return null;
+
+        const category = String(entry.category || '补充知识').trim().slice(0, 30) || '补充知识';
+        let aliases = [];
+        if (Array.isArray(entry.aliases)) {
+          aliases = entry.aliases
+            .map((item) => String(item).replace(/\s+/g, ' ').trim())
+            .filter(Boolean);
+        } else if (typeof entry.aliases === 'string') {
+          aliases = entry.aliases
+            .split(/[,，、\n]/)
+            .map((item) => item.replace(/\s+/g, ' ').trim())
+            .filter(Boolean);
+        }
+        aliases = Array.from(new Set(aliases)).slice(0, 20);
+
+        const now = new Date().toISOString();
+        const createdAt = typeof entry.createdAt === 'string' && entry.createdAt ? entry.createdAt : now;
+        const updatedAt = typeof entry.updatedAt === 'string' && entry.updatedAt ? entry.updatedAt : createdAt;
+
+        return {
+          id: typeof entry.id === 'string' && entry.id
+            ? entry.id.slice(0, 80)
+            : `kb-${Date.now().toString(36)}-${index}-${Math.random().toString(36).slice(2, 7)}`,
+          term,
+          category,
+          aliases,
+          definition,
+          notes: String(entry.notes || '').trim().slice(0, 2000),
+          source: typeof entry.source === 'string' && entry.source ? entry.source.slice(0, 20) : '用户',
+          createdAt,
+          updatedAt
+        };
+      }
+
+      function normalizeKnowledgeBase(input) {
+        if (!Array.isArray(input)) return seedKnowledgeBase();
+
+        const result = [];
+        const seenIds = new Set();
+        const seenTerms = new Set();
+
+        input.forEach((entry, index) => {
+          const normalized = normalizeKnowledgeEntry(entry, index);
+          if (!normalized) return;
+
+          const termKey = normalized.term.toLocaleLowerCase();
+          if (seenTerms.has(termKey)) return;
+
+          if (seenIds.has(normalized.id)) {
+            normalized.id = `kb-restored-${index}-${Date.now().toString(36)}`;
+          }
+          seenIds.add(normalized.id);
+          seenTerms.add(termKey);
+          result.push(normalized);
+        });
+
+        return result;
+      }
+
+      function normalizeDay(source, tags) {
+        const tagId = typeof source.tagId === 'string' ? source.tagId : null;
+        const hasTagId = tagId && tags.some((tag) => tag.id === tagId);
+
+        return {
+          tagId: hasTagId ? tagId : null,
+          tagName: typeof source.tagName === 'string' ? source.tagName.replace(/\s+/g, ' ').trim().slice(0, 20) : '',
+          tagColor: typeof source.tagColor === 'string' && source.tagColor
+            ? source.tagColor
+            : TAG_PALETTE[0],
+          counts: normalizeCounts(source.counts),
+          adds: normalizeAdds(source.adds)
+        };
+      }
+
+      function normalizeState(parsed) {
+        const tags = Array.isArray(parsed.tags)
+          ? parsed.tags.map(normalizeTag).filter(Boolean)
+          : DEFAULT_TAGS.map((tag) => ({ ...tag }));
+
+        const days = {};
+        if (parsed.days && typeof parsed.days === 'object') {
+          Object.keys(parsed.days).forEach((dateKey) => {
+            if (!isValidDateKey(dateKey)) return;
+            const source = parsed.days[dateKey];
+            if (!source || typeof source !== 'object') return;
+            days[dateKey] = normalizeDay(source, tags);
+          });
+        }
+
+        const kb = Array.isArray(parsed.kb)
+          ? normalizeKnowledgeBase(parsed.kb)
+          : seedKnowledgeBase();
+
+        return { version: 3, tags, days, kb };
+      }
+
       function loadState() {
         try {
           const raw = window.localStorage.getItem(STORAGE_KEY);
-          if (!raw) return freshState();
-
-          const parsed = JSON.parse(raw);
-          if (!parsed || typeof parsed !== 'object') return freshState();
-
-          const tags = Array.isArray(parsed.tags)
-            ? parsed.tags
-              .filter((tag) => tag && typeof tag.name === 'string')
-              .map((tag, index) => ({
-                id: typeof tag.id === 'string' && tag.id ? tag.id : `tag-restored-${index}`,
-                name: tag.name.trim().slice(0, 10),
-                color: typeof tag.color === 'string' && tag.color ? tag.color : TAG_PALETTE[index % TAG_PALETTE.length]
-              }))
-              .filter((tag) => tag.name)
-            : DEFAULT_TAGS.map((tag) => ({ ...tag }));
-
-          const days = {};
-          if (parsed.days && typeof parsed.days === 'object') {
-            Object.keys(parsed.days).forEach((dateKey) => {
-              if (!isValidDateKey(dateKey)) return;
-              const source = parsed.days[dateKey];
-              if (!source || typeof source !== 'object') return;
-
-              const tagId = typeof source.tagId === 'string' ? source.tagId : null;
-              const hasTagId = tagId && tags.some((tag) => tag.id === tagId);
-              days[dateKey] = {
-                tagId: hasTagId ? tagId : null,
-                tagName: typeof source.tagName === 'string' ? source.tagName : '',
-                tagColor: typeof source.tagColor === 'string' && source.tagColor
-                  ? source.tagColor
-                  : TAG_PALETTE[0],
-                counts: normalizeCounts(source.counts)
-              };
-            });
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (!parsed || typeof parsed !== 'object') throw new Error('invalid-state');
+            return { state: normalizeState(parsed), needsSave: !Array.isArray(parsed.kb) };
           }
 
-          return { version: 2, tags, days };
+          const legacyRaw = window.localStorage.getItem(LEGACY_STORAGE_KEY);
+          if (legacyRaw) {
+            const parsed = JSON.parse(legacyRaw);
+            if (parsed && typeof parsed === 'object') {
+              return { state: normalizeState(parsed), needsSave: true };
+            }
+          }
+
+          return { state: freshState(), needsSave: true };
         } catch (error) {
           showStorageError('本机记录读取失败。当前计数可能无法保存，请检查浏览器是否禁用了本机存储。');
-          return freshState();
+          return { state: freshState(), needsSave: false };
         }
       }
 
       function saveState() {
         try {
-          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          const raw = JSON.stringify(state);
+          window.localStorage.setItem(STORAGE_KEY, raw);
+          storageBadge.textContent = '仅本机';
+          storageBadge.classList.remove('is-error', 'is-warning');
+          if (storageAlert.dataset.kind === 'error') setStorageAlert('none', '');
+          updateStoragePressure(raw.length);
           return true;
         } catch (error) {
           showStorageError('本机存储写入失败，刷新后本次记录可能丢失。请确认浏览器没有禁用本机存储、手机空间充足。');
@@ -1786,28 +3840,56 @@
         }
       }
 
+      function setStorageAlert(kind, message) {
+        storageAlert.dataset.kind = kind;
+        if (kind === 'none') {
+          storageAlert.hidden = true;
+          storageAlert.textContent = '';
+          storageAlert.classList.remove('is-warning');
+          return;
+        }
+        storageAlert.hidden = false;
+        storageAlert.textContent = message;
+        storageAlert.classList.toggle('is-warning', kind === 'warning');
+      }
+
+      function updateStoragePressure(charCount) {
+        if (charCount > STORAGE_WARN_CHARS) {
+          storageBadge.textContent = '空间不足';
+          storageBadge.classList.remove('is-error');
+          storageBadge.classList.add('is-warning');
+          setStorageAlert('warning', '本机存储接近上限。请先导出备份，再考虑清理旧的时间明细；不要直接清除网站数据。');
+          return;
+        }
+
+        if (storageAlert.dataset.kind === 'warning') {
+          storageBadge.textContent = '仅本机';
+          storageBadge.classList.remove('is-warning');
+          setStorageAlert('none', '');
+        }
+      }
+
       function showStorageError(message) {
         storageBadge.textContent = '保存异常';
+        storageBadge.classList.remove('is-warning');
         storageBadge.classList.add('is-error');
-        storageAlert.textContent = message;
-        storageAlert.hidden = false;
+        setStorageAlert('error', message);
       }
 
       /* ---------- 计算与渲染 ---------- */
 
       function computeValues(counts) {
-        const notOpened = counts.refused + counts.abandoned;
         const cardSuccess = counts.success + counts.fail;
-        const asked = notOpened + cardSuccess;
+        const asked = counts.refused + counts.abandoned + cardSuccess;
         const greeted = asked + counts.noInterest;
-        const total = greeted + counts.notGreeted;
+        const total = greeted + counts.notGreeted + counts.caonima;
 
         return {
           total,
           greeted,
           asked,
-          notOpened,
           cardSuccess,
+          caonima: counts.caonima,
           refused: counts.refused,
           abandoned: counts.abandoned,
           success: counts.success,
@@ -1929,7 +4011,7 @@
         return `${r}, ${g}, ${b}`;
       }
 
-      /* ---------- 二叉树连线 ---------- */
+      /* ---------- 客户转化树连线 ---------- */
 
       function drawConnectors() {
         if (!connectorGroup || !treeScene) return;
@@ -1947,22 +4029,35 @@
           const parentRect = parent.getBoundingClientRect();
           const childRect = child.getBoundingClientRect();
 
-          const x1 = parentRect.left + parentRect.width / 2 - sceneRect.left;
-          const y1 = parentRect.bottom - sceneRect.top + 1;
+          let x1 = parentRect.left + parentRect.width / 2 - sceneRect.left;
+          let y1 = parentRect.bottom - sceneRect.top + 1;
           const x2 = childRect.left + childRect.width / 2 - sceneRect.left;
           const y2 = childRect.top - sceneRect.top - 1;
           const curve = Math.max(16, (y2 - y1) * 0.48);
+
+          // 让“总客户”的三条根分支从左下、正下、右下三个位置分开出发，
+          // 避免“未打招呼/草泥马”的长连线被误读成挂在“已打招呼”下面。
+          if (parentKey === 'total') {
+            if (childKey === 'caonima') {
+              x1 = parentRect.left - sceneRect.left + 18;
+              y1 = parentRect.bottom - sceneRect.top - 3;
+            } else if (childKey === 'notGreeted') {
+              x1 = parentRect.right - sceneRect.left - 18;
+              y1 = parentRect.bottom - sceneRect.top - 3;
+            }
+          }
 
           const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
           path.setAttribute(
             'd',
             `M ${x1.toFixed(1)} ${y1.toFixed(1)} C ${x1.toFixed(1)} ${(y1 + curve).toFixed(1)}, ${x2.toFixed(1)} ${(y2 - curve).toFixed(1)}, ${x2.toFixed(1)} ${y2.toFixed(1)}`
           );
+          const isRootBranch = parentKey === 'total';
           path.setAttribute('fill', 'none');
           path.setAttribute('stroke', NODE_TONES[childKey] || '#6ea8ff');
-          path.setAttribute('stroke-width', '1.25');
+          path.setAttribute('stroke-width', isRootBranch ? '1.7' : '1.25');
           path.setAttribute('stroke-linecap', 'round');
-          path.setAttribute('opacity', '0.58');
+          path.setAttribute('opacity', isRootBranch ? '0.8' : '0.58');
           path.setAttribute('filter', 'url(#lineGlow)');
           connectorGroup.appendChild(path);
         });
@@ -1983,12 +4078,12 @@
       /* ---------- 计数交互 ---------- */
 
       function clearPendingTaps() {
-        pendingTaps.forEach((timer) => window.clearTimeout(timer));
+        pendingTaps.forEach((pending) => window.clearTimeout(pending.timer));
         pendingTaps.clear();
         leafButtons.forEach((button) => button.classList.remove('is-pending'));
       }
 
-      function applyLeafChange(leaf, delta) {
+      function applyLeafChange(leaf, delta, at) {
         if (!isSelectedDateEditable()) return;
         const day = state.days[selectedDate];
         if (!day) return;
@@ -1998,8 +4093,18 @@
         if (next === current) return;
 
         day.counts[leaf] = next;
+
+        if (delta > 0) {
+          if (!day.adds) day.adds = emptyAdds();
+          if (!Array.isArray(day.adds[leaf])) day.adds[leaf] = [];
+          const timestamp = Number.isFinite(at) ? at : Date.now();
+          day.adds[leaf].push(timestamp);
+        }
+
         saveState();
         renderCounts(leaf, delta);
+        if (activeView === 'analysis') renderAnalysis();
+        if (activeView === 'settings') renderSettings();
       }
 
       function handleLeafClick(button) {
@@ -2010,14 +4115,16 @@
 
         const leaf = button.dataset.leaf;
         const day = currentDay();
+        const at = Date.now();
 
         if (!day || !day.tagName) {
-          openLocationPicker(leaf);
+          openLocationPicker(leaf, at);
           return;
         }
 
         if (pendingTaps.has(leaf)) {
-          window.clearTimeout(pendingTaps.get(leaf));
+          const pending = pendingTaps.get(leaf);
+          window.clearTimeout(pending.timer);
           pendingTaps.delete(leaf);
           button.classList.remove('is-pending');
           applyLeafChange(leaf, -1);
@@ -2028,10 +4135,10 @@
         const timer = window.setTimeout(() => {
           pendingTaps.delete(leaf);
           button.classList.remove('is-pending');
-          applyLeafChange(leaf, 1);
+          applyLeafChange(leaf, 1, at);
         }, DOUBLE_TAP_MS);
 
-        pendingTaps.set(leaf, timer);
+        pendingTaps.set(leaf, { timer, at });
       }
 
       /* ---------- 日期切换 ---------- */
@@ -2162,7 +4269,8 @@
             tagId: null,
             tagName: '',
             tagColor: tag.color,
-            counts: emptyCounts()
+            counts: emptyCounts(),
+            adds: emptyAdds()
           };
           state.days[selectedDate] = day;
         }
@@ -2176,13 +4284,13 @@
         return true;
       }
 
-      function openLocationPicker(pendingLeaf = null) {
+      function openLocationPicker(pendingLeaf = null, at = null) {
         if (!isSelectedDateEditable()) {
           renderAll();
           return;
         }
 
-        pickerAction = pendingLeaf ? { leaf: pendingLeaf, date: selectedDate } : null;
+        pickerAction = pendingLeaf ? { leaf: pendingLeaf, date: selectedDate, at } : null;
         tagPickerTitle.textContent = selectedDate === todayKey ? '今天在哪里？' : `${monthDayLabel(selectedDate)} 在哪里？`;
         tagPickerKicker.textContent = '每日地点';
         tagPickerHint.hidden = !pickerAction;
@@ -2245,7 +4353,7 @@
         if (tagPicker.open) tagPicker.close();
 
         if (action && action.date === selectedDate) {
-          applyLeafChange(action.leaf, 1);
+          applyLeafChange(action.leaf, 1, action.at);
         }
       }
 
@@ -2457,6 +4565,2422 @@
         return String(value).replace(/["\\]/g, '\\$&');
       }
 
+      /* ---------- 时间与场景工具 ---------- */
+
+      function formatNumber(value) {
+        return Number(value || 0).toLocaleString('zh-CN');
+      }
+
+      function formatTime(epoch) {
+        const date = new Date(epoch);
+        return `${pad2(date.getHours())}:${pad2(date.getMinutes())}`;
+      }
+
+      function formatDuration(ms) {
+        if (!Number.isFinite(ms) || ms <= 0) return '0 分钟';
+        const minutes = Math.round(ms / 60000);
+        if (minutes < 60) return `${minutes} 分钟`;
+        const hours = Math.floor(minutes / 60);
+        const rest = minutes % 60;
+        return rest ? `${hours} 小时 ${rest} 分` : `${hours} 小时`;
+      }
+
+      function formatDateRange(start, end) {
+        if (start === end) return `${fromDateKey(start).getFullYear()}年${monthDayLabel(start)}`;
+        const sameYear = start.slice(0, 4) === end.slice(0, 4);
+        const startText = `${sameYear ? '' : `${fromDateKey(start).getFullYear()}年`}${monthDayLabel(start)}`;
+        const endText = `${sameYear ? '' : `${fromDateKey(end).getFullYear()}年`}${monthDayLabel(end)}`;
+        return `${startText} 至 ${endText}`;
+      }
+
+      function startOfWeekKey(key) {
+        const date = fromDateKey(key);
+        const offset = (date.getDay() + 6) % 7;
+        date.setDate(date.getDate() - offset);
+        return toDateKey(date);
+      }
+
+      function startOfMonthKey(key) {
+        return `${key.slice(0, 7)}-01`;
+      }
+
+      function addMonths(key, delta) {
+        const date = fromDateKey(key);
+        date.setDate(1);
+        date.setMonth(date.getMonth() + delta);
+        return toDateKey(date);
+      }
+
+      function dateKeysInRange(start, end) {
+        if (!isValidDateKey(start) || !isValidDateKey(end) || start > end) return [];
+        const keys = [];
+        let key = start;
+        let guard = 0;
+        while (key <= end && guard < 4000) {
+          keys.push(key);
+          key = addDays(key, 1);
+          guard += 1;
+        }
+        return keys;
+      }
+
+      function dayMonthLabel(key) {
+        const date = fromDateKey(key);
+        return `${date.getMonth() + 1}/${date.getDate()}`;
+      }
+
+      function monthKeyFor(key) {
+        return key.slice(0, 7);
+      }
+
+      function monthBucketLabel(monthKey) {
+        const parts = monthKey.split('-');
+        return `${parts[0].slice(2)}/${parts[1]}`;
+      }
+
+      function sceneKeyForDay(day) {
+        if (!day || !day.tagName) return 'none';
+        if (day.tagId && state.tags.some((tag) => tag.id === day.tagId)) return `id:${day.tagId}`;
+        return `name:${day.tagName}`;
+      }
+
+      function sceneLabelForKey(key) {
+        if (key === 'none') return '未设置地点';
+        if (key.indexOf('id:') === 0) {
+          const tag = state.tags.find((item) => item.id === key.slice(3));
+          return tag ? tag.name : '历史地点';
+        }
+        if (key.indexOf('name:') === 0) return key.slice(5) || '历史地点';
+        return '未设置地点';
+      }
+
+      function sceneColorForKey(key, fallback) {
+        if (key.indexOf('id:') === 0) {
+          const tag = state.tags.find((item) => item.id === key.slice(3));
+          if (tag) return tag.color;
+        }
+        return fallback || '#7d8cae';
+      }
+
+      function dayTotal(day) {
+        return countsTotal(day && day.counts ? day.counts : emptyCounts());
+      }
+
+      function dayAddsTotal(day) {
+        if (!day || !day.adds) return 0;
+        return LEAF_KEYS.reduce((sum, key) => {
+          const list = day.adds[key];
+          return sum + (Array.isArray(list) ? list.length : 0);
+        }, 0);
+      }
+
+      function dayAddsForLeaf(day, leaf) {
+        if (!day || !day.adds) return [];
+        if (leaf) return Array.isArray(day.adds[leaf]) ? day.adds[leaf].slice().sort((a, b) => a - b) : [];
+        return LEAF_KEYS
+          .flatMap((key) => (Array.isArray(day.adds[key]) ? day.adds[key] : []))
+          .sort((a, b) => a - b);
+      }
+
+      /* ---------- 页面切换与分析 ---------- */
+
+      function defaultAnalysisFilters() {
+        const today = toDateKey(new Date());
+        return { granularity: 'day', start: addDays(today, -6), end: today, scene: 'all' };
+      }
+
+      function getQuickRange(kind) {
+        const today = toDateKey(new Date());
+        if (kind === 'today') return { start: today, end: today, granularity: 'day' };
+        if (kind === '7d') return { start: addDays(today, -6), end: today, granularity: 'day' };
+        if (kind === 'week') return { start: startOfWeekKey(today), end: today, granularity: 'day' };
+        if (kind === 'month') return { start: startOfMonthKey(today), end: today, granularity: 'day' };
+        if (kind === '8w') return { start: addDays(startOfWeekKey(today), -49), end: today, granularity: 'week' };
+        if (kind === '6m') return { start: addMonths(startOfMonthKey(today), -5), end: today, granularity: 'month' };
+        return null;
+      }
+
+      function matchesQuickRange(kind) {
+        const preset = getQuickRange(kind);
+        return Boolean(
+          preset
+          && analysisFilters
+          && analysisFilters.start === preset.start
+          && analysisFilters.end === preset.end
+          && analysisFilters.granularity === preset.granularity
+        );
+      }
+
+      function setActiveView(name) {
+        if (name !== 'record' && name !== 'analysis' && name !== 'knowledge' && name !== 'settings') return;
+        activeView = name;
+
+        views.forEach((view) => {
+          const isActive = view.id === `view-${name}`;
+          view.hidden = !isActive;
+          view.classList.toggle('is-active', isActive);
+        });
+
+        navButtons.forEach((button) => {
+          const isActive = button.dataset.view === name;
+          button.classList.toggle('is-active', isActive);
+          if (isActive) button.setAttribute('aria-current', 'page');
+          else button.removeAttribute('aria-current');
+        });
+
+        if (name === 'analysis') renderAnalysis();
+        if (name === 'knowledge') renderKnowledge();
+        if (name === 'settings') renderSettings();
+        if (name === 'record') requestAnimationFrame(drawConnectors);
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      }
+
+      function renderActiveView() {
+        if (activeView === 'analysis') renderAnalysis();
+        if (activeView === 'knowledge') renderKnowledge();
+        if (activeView === 'settings') renderSettings();
+      }
+
+      function populateIntradayLeafSelect() {
+        intradayLeaf.replaceChildren();
+
+        const all = document.createElement('option');
+        all.value = 'all';
+        all.textContent = '全部叶子';
+        intradayLeaf.appendChild(all);
+
+        LEAF_KEYS.forEach((key) => {
+          const option = document.createElement('option');
+          option.value = key;
+          option.textContent = LEAF_LABELS[key];
+          intradayLeaf.appendChild(option);
+        });
+
+        if (intradayLeafValue !== 'all' && !LEAF_KEYS.includes(intradayLeafValue)) {
+          intradayLeafValue = 'all';
+        }
+        intradayLeaf.value = intradayLeafValue;
+      }
+
+      function populateSceneSelect() {
+        const map = new Map();
+        Object.values(state.days).forEach((day) => {
+          if (!day) return;
+          const key = sceneKeyForDay(day);
+          if (map.has(key)) return;
+          map.set(key, {
+            label: key === 'none' ? '未设置地点' : (day.tagName || '历史地点'),
+            color: day.tagColor || '#7d8cae'
+          });
+        });
+
+        const entries = Array.from(map.entries())
+          .sort((a, b) => a[1].label.localeCompare(b[1].label, 'zh-Hans-CN'));
+
+        analysisScene.replaceChildren();
+        const all = document.createElement('option');
+        all.value = 'all';
+        all.textContent = '全部场景';
+        analysisScene.appendChild(all);
+
+        entries.forEach(([key, info]) => {
+          const option = document.createElement('option');
+          option.value = key;
+          option.textContent = info.label;
+          analysisScene.appendChild(option);
+        });
+
+        if (!Array.from(analysisScene.options).some((option) => option.value === analysisFilters.scene)) {
+          analysisFilters.scene = 'all';
+        }
+        analysisScene.value = analysisFilters.scene;
+      }
+
+      function buildAnalysisData(filters) {
+        const keys = dateKeysInRange(filters.start, filters.end);
+        const filteredDays = [];
+
+        keys.forEach((key) => {
+          const day = state.days[key];
+          if (filters.scene !== 'all') {
+            if (!day) return;
+            if (sceneKeyForDay(day) !== filters.scene) return;
+          }
+          filteredDays.push({ key, day });
+        });
+
+        const buckets = new Map();
+        let currentTotal = 0;
+        let addsTotal = 0;
+        let activeDays = 0;
+        let recordedDays = 0;
+        let legacyDays = 0;
+        const leafStats = LEAF_KEYS.map((key) => ({ key, current: 0, adds: 0 }));
+
+        filteredDays.forEach(({ key, day }) => {
+          const counts = day && day.counts ? day.counts : emptyCounts();
+          const total = countsTotal(counts);
+          const adds = dayAddsTotal(day);
+
+          currentTotal += total;
+          addsTotal += adds;
+          if (day && adds > 0) activeDays += 1;
+          if (day && (total > 0 || adds > 0)) recordedDays += 1;
+          if (day && adds === 0 && total > 0) legacyDays += 1;
+
+          LEAF_KEYS.forEach((leafKey, index) => {
+            leafStats[index].current += counts[leafKey] || 0;
+            if (day && day.adds && Array.isArray(day.adds[leafKey])) {
+              leafStats[index].adds += day.adds[leafKey].length;
+            }
+          });
+
+          let bucketKey;
+          let label;
+          if (filters.granularity === 'week') {
+            bucketKey = startOfWeekKey(key);
+            label = dayMonthLabel(bucketKey);
+          } else if (filters.granularity === 'month') {
+            bucketKey = monthKeyFor(key);
+            label = monthBucketLabel(bucketKey);
+          } else {
+            bucketKey = key;
+            label = dayMonthLabel(key);
+          }
+
+          if (!buckets.has(bucketKey)) {
+            buckets.set(bucketKey, { key: bucketKey, label, adds: 0, current: 0 });
+          }
+          const bucket = buckets.get(bucketKey);
+          bucket.current += total;
+          bucket.adds += adds;
+        });
+
+        const sceneMap = new Map();
+        keys.forEach((key) => {
+          const day = state.days[key];
+          if (!day) return;
+          const total = countsTotal(day.counts);
+          const adds = dayAddsTotal(day);
+          if (total === 0 && adds === 0) return;
+
+          const sceneKey = sceneKeyForDay(day);
+          if (!sceneMap.has(sceneKey)) {
+            sceneMap.set(sceneKey, {
+              key: sceneKey,
+              label: sceneKey === 'none' ? '未设置地点' : (day.tagName || '历史地点'),
+              tone: sceneColorForKey(sceneKey, day.tagColor || '#7d8cae'),
+              current: 0,
+              adds: 0,
+              days: 0
+            });
+          }
+          const scene = sceneMap.get(sceneKey);
+          scene.current += total;
+          scene.adds += adds;
+          scene.days += 1;
+        });
+
+        return {
+          keys,
+          filteredDays,
+          buckets: Array.from(buckets.values()),
+          currentTotal,
+          addsTotal,
+          activeDays,
+          recordedDays,
+          legacyDays,
+          leafStats,
+          sceneStats: Array.from(sceneMap.values()).sort((a, b) => b.current - a.current || b.adds - a.adds)
+        };
+      }
+
+      function renderAnalysis() {
+        if (!analysisFilters) analysisFilters = defaultAnalysisFilters();
+        if (analysisFilters.start > analysisFilters.end) analysisFilters.end = analysisFilters.start;
+
+        analysisStart.value = analysisFilters.start;
+        analysisEnd.value = analysisFilters.end;
+        analysisGranularityButtons.forEach((button) => {
+          button.classList.toggle('is-active', button.dataset.granularity === analysisFilters.granularity);
+        });
+        analysisQuickButtons.forEach((button) => {
+          button.classList.toggle('is-active', matchesQuickRange(button.dataset.range));
+        });
+
+        populateSceneSelect();
+
+        const data = buildAnalysisData(analysisFilters);
+        renderAnalysisSummary(data);
+        renderTrendChart(data.buckets);
+        renderLeafBreakdown(data.leafStats);
+        renderSceneBreakdown(data.sceneStats);
+        renderFunnel(data);
+        renderTime(data);
+        renderIntraday();
+
+        const sceneText = analysisFilters.scene === 'all'
+          ? '全部场景'
+          : sceneLabelForKey(analysisFilters.scene);
+        const granularityText = analysisFilters.granularity === 'day'
+          ? '按日'
+          : analysisFilters.granularity === 'week' ? '按周' : '按月';
+        const legacyText = data.legacyDays
+          ? `其中有 ${data.legacyDays} 天旧数据没有时间明细。`
+          : '';
+        analysisNote.textContent = `${granularityText}统计，${sceneText}，${formatDateRange(analysisFilters.start, analysisFilters.end)}。每天独立计数，周/月按日相加；新增次数只统计 +1，当前数量是 −1 修正后的最终值。${legacyText}`;
+      }
+
+      function renderAnalysisSummary(data) {
+        analysisSummary.replaceChildren();
+        const cards = [
+          { label: '当前数量', value: data.currentTotal, sub: '范围内每日当前数量之和' },
+          { label: '新增次数', value: data.addsTotal, sub: '只统计 +1 事件' },
+          { label: '有记录天数', value: data.recordedDays, sub: '当天有计数或 +1 事件' },
+          { label: '活跃天数', value: data.activeDays, sub: '当天至少一次 +1' }
+        ];
+
+        cards.forEach((card) => {
+          const element = document.createElement('div');
+          element.className = 'metric-card';
+          const label = document.createElement('span');
+          label.className = 'metric-label';
+          label.textContent = card.label;
+          const value = document.createElement('strong');
+          value.className = 'metric-value';
+          value.textContent = formatNumber(card.value);
+          const sub = document.createElement('span');
+          sub.className = 'metric-sub';
+          sub.textContent = card.sub;
+          element.append(label, value, sub);
+          analysisSummary.appendChild(element);
+        });
+      }
+
+      const SVG_NS = 'http://www.w3.org/2000/svg';
+
+      function svgEl(tag, attrs) {
+        const element = document.createElementNS(SVG_NS, tag);
+        if (attrs) {
+          Object.keys(attrs).forEach((key) => element.setAttribute(key, attrs[key]));
+        }
+        return element;
+      }
+
+      function svgTextEl(text, attrs) {
+        const element = svgEl('text', attrs);
+        element.textContent = text;
+        return element;
+      }
+
+      function formatTick(value) {
+        return Number.isInteger(value) ? String(value) : value.toFixed(1);
+      }
+
+      function createChartSvg(viewBox, ariaLabel) {
+        const svg = svgEl('svg', {
+          viewBox,
+          role: 'img',
+          'aria-label': ariaLabel,
+          preserveAspectRatio: 'xMidYMid meet'
+        });
+        const title = svgEl('title');
+        title.textContent = ariaLabel;
+        svg.appendChild(title);
+        return svg;
+      }
+
+      function renderEmptyChart(container, message) {
+        const empty = document.createElement('div');
+        empty.className = 'chart-empty';
+        empty.textContent = message;
+        container.replaceChildren(empty);
+      }
+
+      function createStatBar(value, maxValue, color) {
+        const bar = document.createElement('div');
+        bar.className = 'stat-bar';
+        const fill = document.createElement('i');
+        fill.style.width = `${Math.min(100, maxValue > 0 ? (value / maxValue) * 100 : 0)}%`;
+        fill.style.setProperty('--bar', color);
+        bar.appendChild(fill);
+        return bar;
+      }
+
+      function renderStatList(container, items) {
+        container.replaceChildren();
+
+        if (!items.length) {
+          const empty = document.createElement('p');
+          empty.className = 'empty-state';
+          empty.textContent = '当前范围内没有数据。';
+          container.appendChild(empty);
+          return;
+        }
+
+        const maxValue = Math.max(1, ...items.map((item) => Math.max(item.current, item.adds)));
+
+        items.forEach((item) => {
+          const row = document.createElement('div');
+          row.className = 'stat-row';
+
+          const head = document.createElement('div');
+          head.className = 'stat-head';
+
+          const name = document.createElement('span');
+          name.className = 'stat-name';
+          const dot = document.createElement('i');
+          dot.className = 'stat-dot';
+          dot.style.setProperty('--tone', item.tone);
+          const nameText = document.createElement('span');
+          nameText.textContent = item.label;
+          name.append(dot, nameText);
+
+          const values = document.createElement('span');
+          values.className = 'stat-values';
+          const currentText = document.createElement('span');
+          currentText.textContent = '当前';
+          const currentValue = document.createElement('strong');
+          currentValue.textContent = formatNumber(item.current);
+          const addsText = document.createElement('span');
+          addsText.textContent = '新增';
+          const addsValue = document.createElement('strong');
+          addsValue.textContent = formatNumber(item.adds);
+          values.append(currentText, currentValue, addsText, addsValue);
+
+          head.append(name, values);
+
+          const bars = document.createElement('div');
+          bars.className = 'stat-bars';
+          bars.append(
+            createStatBar(item.current, maxValue, item.tone),
+            createStatBar(item.adds, maxValue, '#5ee7ff')
+          );
+
+          row.append(head, bars);
+          container.appendChild(row);
+        });
+      }
+
+      function renderLeafBreakdown(leafStats) {
+        renderStatList(
+          leafBreakdown,
+          leafStats.map((item) => ({
+            label: LEAF_LABELS[item.key],
+            tone: NODE_TONES[item.key] || '#6ea8ff',
+            current: item.current,
+            adds: item.adds
+          }))
+        );
+      }
+
+      function renderSceneBreakdown(sceneStats) {
+        renderStatList(
+          sceneBreakdown,
+          sceneStats.map((item) => ({
+            label: item.label,
+            tone: item.tone,
+            current: item.current,
+            adds: item.adds
+          }))
+        );
+      }
+
+      function formatMinutes(minutes) {
+        if (!Number.isFinite(minutes) || minutes < 0) return '—';
+        const normalized = ((Math.round(minutes) % 1440) + 1440) % 1440;
+        return `${pad2(Math.floor(normalized / 60))}:${pad2(normalized % 60)}`;
+      }
+
+      function formatRate(rate) {
+        if (rate === null || rate === undefined || !Number.isFinite(rate)) return '—';
+        return `${(rate * 100).toFixed(1)}%`;
+      }
+
+      function buildFunnelData(data) {
+        const byKey = {};
+        data.leafStats.forEach((item) => {
+          byKey[item.key] = item.current;
+        });
+
+        const cardSuccess = (byKey.success || 0) + (byKey.fail || 0);
+        const asked = (byKey.refused || 0) + (byKey.abandoned || 0) + cardSuccess;
+        const greeted = asked + (byKey.noInterest || 0);
+        const total = greeted + (byKey.notGreeted || 0) + (byKey.caonima || 0);
+        const rateOf = (value, base) => (base > 0 ? value / base : null);
+
+        const stages = [
+          { key: 'total', label: '总客户', count: total, rate: null },
+          { key: 'greeted', label: '已打招呼', count: greeted, rate: rateOf(greeted, total) },
+          { key: 'asked', label: '客户有过询问', count: asked, rate: rateOf(asked, greeted) },
+          { key: 'cardSuccess', label: '开卡成功', count: cardSuccess, rate: rateOf(cardSuccess, asked) },
+          { key: 'success', label: '进件成功', count: byKey.success || 0, rate: rateOf(byKey.success || 0, cardSuccess) }
+        ];
+
+        return {
+          total,
+          stages,
+          offFunnel: {
+            notGreeted: byKey.notGreeted || 0,
+            caonima: byKey.caonima || 0,
+            noInterest: byKey.noInterest || 0,
+            refused: byKey.refused || 0,
+            abandoned: byKey.abandoned || 0,
+            fail: byKey.fail || 0
+          }
+        };
+      }
+
+      function buildTimeData(data) {
+        const days = data.filteredDays.filter(({ day }) => day && dayAddsTotal(day) > 0);
+        const hourlyDistribution = Array(24).fill(0);
+        const daily = [];
+        let totalActive = 0;
+        let totalFirst = 0;
+        let totalLast = 0;
+
+        days.forEach(({ key, day }) => {
+          const times = dayAddsForLeaf(day, null);
+          if (!times.length) return;
+
+          const first = times[0];
+          const last = times[times.length - 1];
+          const firstDate = new Date(first);
+          const lastDate = new Date(last);
+          const active = Math.max(0, last - first);
+
+          totalFirst += firstDate.getHours() * 60 + firstDate.getMinutes();
+          totalLast += lastDate.getHours() * 60 + lastDate.getMinutes();
+          totalActive += active;
+
+          times.forEach((timestamp) => {
+            hourlyDistribution[new Date(timestamp).getHours()] += 1;
+          });
+
+          daily.push({
+            date: key,
+            first: formatTime(first),
+            last: formatTime(last),
+            activeMinutes: Math.round(active / 60000),
+            adds: times.length
+          });
+        });
+
+        const count = days.length;
+        return {
+          daysWithEvents: count,
+          avgFirst: count ? formatMinutes(totalFirst / count) : null,
+          avgLast: count ? formatMinutes(totalLast / count) : null,
+          avgActiveMinutes: count ? Math.round(totalActive / count / 60000) : null,
+          totalActiveMinutes: Math.round(totalActive / 60000),
+          hourlyDistribution,
+          daily
+        };
+      }
+
+      function renderFunnel(data) {
+        const funnel = buildFunnelData(data);
+        funnelBreakdown.replaceChildren();
+
+        if (!funnel.total) {
+          funnelBreakdown.appendChild(createEmptyState('当前范围内没有可以计算漏斗的数据。'));
+          funnelNote.textContent = '';
+          return;
+        }
+
+        funnel.stages.forEach((stage) => {
+          const row = document.createElement('div');
+          row.className = 'funnel-row';
+
+          const head = document.createElement('div');
+          head.className = 'funnel-head';
+          const label = document.createElement('span');
+          label.className = 'funnel-label';
+          label.textContent = stage.label;
+
+          const values = document.createElement('span');
+          values.className = 'funnel-values';
+          const count = document.createElement('strong');
+          count.textContent = formatNumber(stage.count);
+          values.appendChild(count);
+          if (stage.rate !== null) {
+            const rate = document.createElement('span');
+            rate.className = 'funnel-rate';
+            rate.textContent = `上一层 ${formatRate(stage.rate)}`;
+            values.appendChild(rate);
+          }
+          head.append(label, values);
+
+          const track = document.createElement('div');
+          track.className = 'funnel-track';
+          const fill = document.createElement('span');
+          fill.className = 'funnel-fill';
+          fill.style.width = `${Math.max(0, Math.min(100, (stage.count / funnel.total) * 100))}%`;
+          fill.style.setProperty('--funnel-color', NODE_TONES[stage.key] || '#5ee7ff');
+          track.appendChild(fill);
+
+          row.append(head, track);
+          funnelBreakdown.appendChild(row);
+        });
+
+        const off = funnel.offFunnel;
+        funnelNote.textContent = `未进入下一层：未打招呼 ${formatNumber(off.notGreeted)}、草泥马 ${formatNumber(off.caonima)}；已打招呼中客户毫无兴趣 ${formatNumber(off.noInterest)}；客户有过询问中拒绝开卡 ${formatNumber(off.refused)}、开卡中途失败 ${formatNumber(off.abandoned)}；开卡成功后进件失败 ${formatNumber(off.fail)}。`;
+      }
+
+      function renderTime(data) {
+        const time = buildTimeData(data);
+        timeMeta.replaceChildren();
+        timeMeta.append(
+          createMiniMetric('有 +1 天数', time.daysWithEvents ? formatNumber(time.daysWithEvents) : '—'),
+          createMiniMetric('平均首次', time.avgFirst || '—'),
+          createMiniMetric('平均末次', time.avgLast || '—'),
+          createMiniMetric('平均活跃时长', time.avgActiveMinutes === null ? '—' : formatDuration(time.avgActiveMinutes * 60000))
+        );
+
+        if (!time.daysWithEvents) {
+          renderEmptyChart(timeChart, '所选范围内没有 +1 时间明细。');
+          timeNote.textContent = '旧数据只有汇总数字，无法计算首次、末次和活跃时长。';
+          return;
+        }
+
+        renderHourlyChart(time.hourlyDistribution);
+        timeNote.textContent = `基于 ${time.daysWithEvents} 个有 +1 事件的天；总活跃时长 ${formatDuration(time.totalActiveMinutes * 60000)}。24 小时分布只统计 +1，旧数据不参与。`;
+      }
+
+      function renderHourlyChart(hourlyDistribution) {
+        const width = 340;
+        const height = 178;
+        const margin = { left: 26, right: 8, top: 14, bottom: 34 };
+        const plotW = width - margin.left - margin.right;
+        const plotH = height - margin.top - margin.bottom;
+        const baseline = margin.top + plotH;
+        const maxValue = Math.max(1, ...hourlyDistribution);
+        const yTicks = maxValue <= 2 ? [0, maxValue] : [0, maxValue / 2, maxValue];
+        const slot = plotW / 24;
+        const barWidth = Math.max(3, slot * 0.55);
+        const yFor = (value) => baseline - (value / maxValue) * plotH;
+        const xCenter = (hour) => margin.left + (hour + 0.5) * slot;
+        const peakHour = hourlyDistribution.indexOf(Math.max(...hourlyDistribution));
+
+        const svg = createChartSvg(
+          `0 0 ${width} ${height}`,
+          `24 小时新增分布，最高峰在 ${peakHour} 点，共 ${hourlyDistribution[peakHour]} 次`
+        );
+        const defs = svgEl('defs');
+        const gradient = svgEl('linearGradient', {
+          id: 'hourlyBarGradient',
+          x1: '0',
+          y1: '0',
+          x2: '0',
+          y2: '1'
+        });
+        gradient.append(
+          svgEl('stop', { offset: '0%', 'stop-color': '#5ee7ff', 'stop-opacity': '0.95' }),
+          svgEl('stop', { offset: '100%', 'stop-color': '#6ea8ff', 'stop-opacity': '0.28' })
+        );
+        defs.appendChild(gradient);
+        svg.appendChild(defs);
+
+        yTicks.forEach((tick) => {
+          const y = yFor(tick);
+          svg.appendChild(svgEl('line', {
+            x1: margin.left,
+            y1: y,
+            x2: width - margin.right,
+            y2: y,
+            stroke: 'rgba(142,169,255,0.12)',
+            'stroke-width': '1'
+          }));
+          svg.appendChild(svgTextEl(formatTick(tick), {
+            x: margin.left - 6,
+            y: y + 3,
+            fill: '#6f7f9f',
+            'font-size': '8',
+            'text-anchor': 'end'
+          }));
+        });
+
+        hourlyDistribution.forEach((value, hour) => {
+          const barHeight = baseline - yFor(value);
+          if (barHeight <= 0.5) return;
+          svg.appendChild(svgEl('rect', {
+            x: xCenter(hour) - barWidth / 2,
+            y: yFor(value),
+            width: barWidth,
+            height: barHeight,
+            rx: Math.min(3, barWidth / 2),
+            fill: 'url(#hourlyBarGradient)',
+            opacity: hour === peakHour ? '1' : '0.72'
+          }));
+        });
+
+        for (let hour = 0; hour < 24; hour += 3) {
+          svg.appendChild(svgTextEl(String(hour), {
+            x: xCenter(hour),
+            y: height - 11,
+            fill: '#6f7f9f',
+            'font-size': '8',
+            'text-anchor': 'middle'
+          }));
+        }
+
+        timeChart.replaceChildren(svg);
+      }
+
+      function renderTrendChart(buckets) {
+        trendChart.replaceChildren();
+
+        if (!buckets.length) {
+          renderEmptyChart(trendChart, '当前日期范围内没有可显示的数据。');
+          return;
+        }
+
+        const width = 340;
+        const height = 190;
+        const margin = { left: 30, right: 8, top: 14, bottom: 36 };
+        const plotW = width - margin.left - margin.right;
+        const plotH = height - margin.top - margin.bottom;
+        const baseline = margin.top + plotH;
+        const maxValue = Math.max(1, ...buckets.map((bucket) => Math.max(bucket.adds, bucket.current)));
+        const yTicks = maxValue <= 2 ? [0, maxValue] : [0, maxValue / 2, maxValue];
+        const slot = plotW / buckets.length;
+        const barWidth = Math.max(3, slot * 0.52);
+        const yFor = (value) => baseline - (value / maxValue) * plotH;
+        const xCenter = (index) => margin.left + (index + 0.5) * slot;
+
+        const svg = createChartSvg(
+          `0 0 ${width} ${height}`,
+          `数量趋势，共 ${buckets.length} 个时间段；总新增 ${buckets.reduce((sum, bucket) => sum + bucket.adds, 0)}，总当前 ${buckets.reduce((sum, bucket) => sum + bucket.current, 0)}`
+        );
+
+        const defs = svgEl('defs');
+        const gradient = svgEl('linearGradient', {
+          id: 'trendBarGradient',
+          x1: '0',
+          y1: '0',
+          x2: '0',
+          y2: '1'
+        });
+        gradient.append(
+          svgEl('stop', { offset: '0%', 'stop-color': '#5ee7ff', 'stop-opacity': '0.95' }),
+          svgEl('stop', { offset: '100%', 'stop-color': '#6ea8ff', 'stop-opacity': '0.3' })
+        );
+        defs.appendChild(gradient);
+        svg.appendChild(defs);
+
+        yTicks.forEach((tick) => {
+          const y = yFor(tick);
+          svg.appendChild(svgEl('line', {
+            x1: margin.left,
+            y1: y,
+            x2: width - margin.right,
+            y2: y,
+            stroke: 'rgba(142,169,255,0.12)',
+            'stroke-width': '1'
+          }));
+          svg.appendChild(svgTextEl(formatTick(tick), {
+            x: margin.left - 6,
+            y: y + 3,
+            fill: '#6f7f9f',
+            'font-size': '8',
+            'text-anchor': 'end'
+          }));
+        });
+
+        buckets.forEach((bucket, index) => {
+          const barHeight = baseline - yFor(bucket.adds);
+          if (barHeight > 0.5) {
+            svg.appendChild(svgEl('rect', {
+              x: xCenter(index) - barWidth / 2,
+              y: yFor(bucket.adds),
+              width: barWidth,
+              height: barHeight,
+              rx: Math.min(4, barWidth / 2),
+              fill: 'url(#trendBarGradient)'
+            }));
+          }
+        });
+
+        if (buckets.length > 1) {
+          const pathData = buckets
+            .map((bucket, index) => `${index === 0 ? 'M' : 'L'} ${xCenter(index).toFixed(1)} ${yFor(bucket.current).toFixed(1)}`)
+            .join(' ');
+          svg.appendChild(svgEl('path', {
+            d: pathData,
+            fill: 'none',
+            stroke: '#8bea6b',
+            'stroke-width': '1.8',
+            'stroke-linecap': 'round',
+            'stroke-linejoin': 'round'
+          }));
+        }
+
+        buckets.forEach((bucket, index) => {
+          svg.appendChild(svgEl('circle', {
+            cx: xCenter(index),
+            cy: yFor(bucket.current),
+            r: '2.2',
+            fill: '#8bea6b',
+            stroke: '#0b1220',
+            'stroke-width': '0.8'
+          }));
+        });
+
+        const labelIndexes = new Set([0, buckets.length - 1]);
+        if (buckets.length > 2) {
+          const step = Math.max(1, Math.ceil(buckets.length / 6));
+          for (let index = step; index < buckets.length - 1; index += step) {
+            labelIndexes.add(index);
+          }
+        }
+        Array.from(labelIndexes).sort((a, b) => a - b).forEach((index) => {
+          svg.appendChild(svgTextEl(buckets[index].label, {
+            x: xCenter(index),
+            y: height - 12,
+            fill: '#6f7f9f',
+            'font-size': '8',
+            'text-anchor': 'middle'
+          }));
+        });
+
+        trendChart.appendChild(svg);
+      }
+
+      function createMiniMetric(label, value) {
+        const element = document.createElement('div');
+        element.className = 'mini-metric';
+        const labelEl = document.createElement('span');
+        labelEl.textContent = label;
+        const valueEl = document.createElement('strong');
+        valueEl.textContent = value;
+        element.append(labelEl, valueEl);
+        return element;
+      }
+
+      function renderIntraday() {
+        if (!isValidDateKey(intradayDateValue)) intradayDateValue = toDateKey(new Date());
+        populateIntradayLeafSelect();
+        intradayDate.value = intradayDateValue;
+        intradayLeaf.value = intradayLeafValue;
+
+        const day = state.days[intradayDateValue];
+        const selectedLeaf = intradayLeafValue === 'all' ? null : intradayLeafValue;
+        const times = dayAddsForLeaf(day, selectedLeaf);
+        const label = selectedLeaf ? LEAF_LABELS[selectedLeaf] : '全部叶子';
+        const totalAdds = dayAddsTotal(day);
+        const hasCounts = Boolean(day && dayTotal(day) > 0);
+
+        intradayMeta.replaceChildren();
+        const first = times.length ? times[0] : null;
+        const last = times.length ? times[times.length - 1] : null;
+        intradayMeta.append(
+          createMiniMetric('新增次数', times.length ? formatNumber(times.length) : '—'),
+          createMiniMetric('首次', first ? formatTime(first) : '—'),
+          createMiniMetric('末次', last ? formatTime(last) : '—'),
+          createMiniMetric('活跃时长', times.length ? formatDuration(last - first) : '—')
+        );
+
+        if (!times.length) {
+          let message = '该日没有 +1 时间明细。';
+          if (hasCounts && totalAdds === 0) {
+            message = '该日只有汇总数字，没有 +1 时间明细（旧数据）。';
+          } else if (totalAdds > 0 && selectedLeaf) {
+            message = `该日“${LEAF_LABELS[selectedLeaf]}”没有 +1 事件。`;
+          } else if (!day) {
+            message = '该日还没有记录。';
+          }
+          renderEmptyChart(intradayChart, message);
+          intradayNote.textContent = '分时图只使用当天真实的 +1 事件；−1 不记录时间。';
+          return;
+        }
+
+        renderIntradayChart(times, label);
+        intradayNote.textContent = `${intradayDateValue}，${label}，共 ${times.length} 次 +1；横轴以当天第一次和最后一次 +1 为起止。`;
+      }
+
+      function renderIntradayChart(times, label) {
+        const width = 340;
+        const height = 170;
+        const margin = { left: 30, right: 10, top: 18, bottom: 32 };
+        const plotW = width - margin.left - margin.right;
+        const plotH = height - margin.top - margin.bottom;
+        const baseline = margin.top + plotH;
+        const maxValue = times.length;
+        const first = times[0];
+        const last = times[times.length - 1];
+        const span = last - first;
+        const yTicks = maxValue <= 2 ? [0, maxValue] : [0, maxValue / 2, maxValue];
+        const xFor = (time) => {
+          if (span <= 0) return margin.left + plotW / 2;
+          return margin.left + ((time - first) / span) * plotW;
+        };
+        const yForIndex = (index) => baseline - ((index + 1) / maxValue) * plotH;
+        const svg = createChartSvg(
+          `0 0 ${width} ${height}`,
+          `当天分时，共 ${times.length} 次新增，首次 ${formatTime(first)}，末次 ${formatTime(last)}，${label}`
+        );
+
+        const defs = svgEl('defs');
+        const areaGradient = svgEl('linearGradient', {
+          id: 'intradayAreaGradient',
+          x1: '0',
+          y1: '0',
+          x2: '0',
+          y2: '1'
+        });
+        areaGradient.append(
+          svgEl('stop', { offset: '0%', 'stop-color': '#5ee7ff', 'stop-opacity': '0.28' }),
+          svgEl('stop', { offset: '100%', 'stop-color': '#5ee7ff', 'stop-opacity': '0.01' })
+        );
+        defs.appendChild(areaGradient);
+        svg.appendChild(defs);
+
+        yTicks.forEach((tick) => {
+          const y = baseline - (tick / maxValue) * plotH;
+          svg.appendChild(svgEl('line', {
+            x1: margin.left,
+            y1: y,
+            x2: width - margin.right,
+            y2: y,
+            stroke: 'rgba(142,169,255,0.12)',
+            'stroke-width': '1'
+          }));
+          svg.appendChild(svgTextEl(formatTick(tick), {
+            x: margin.left - 6,
+            y: y + 3,
+            fill: '#6f7f9f',
+            'font-size': '8',
+            'text-anchor': 'end'
+          }));
+        });
+
+        const startX = xFor(first);
+        const endX = xFor(last);
+        let linePath = `M ${startX.toFixed(1)} ${baseline.toFixed(1)}`;
+        let areaPath = `M ${startX.toFixed(1)} ${baseline.toFixed(1)}`;
+        let previousY = baseline;
+
+        times.forEach((time, index) => {
+          const x = xFor(time);
+          const y = yForIndex(index);
+          linePath += ` L ${x.toFixed(1)} ${previousY.toFixed(1)} L ${x.toFixed(1)} ${y.toFixed(1)}`;
+          areaPath += ` L ${x.toFixed(1)} ${previousY.toFixed(1)} L ${x.toFixed(1)} ${y.toFixed(1)}`;
+          previousY = y;
+        });
+
+        areaPath += ` L ${endX.toFixed(1)} ${baseline.toFixed(1)} Z`;
+        svg.appendChild(svgEl('path', { d: areaPath, fill: 'url(#intradayAreaGradient)' }));
+        svg.appendChild(svgEl('path', {
+          d: linePath,
+          fill: 'none',
+          stroke: '#5ee7ff',
+          'stroke-width': '1.8',
+          'stroke-linecap': 'round',
+          'stroke-linejoin': 'round'
+        }));
+
+        const dotIndexes = times.length <= 80
+          ? times.map((_, index) => index)
+          : [0, times.length - 1];
+        dotIndexes.forEach((index) => {
+          svg.appendChild(svgEl('circle', {
+            cx: xFor(times[index]),
+            cy: yForIndex(index),
+            r: '2',
+            fill: '#5ee7ff',
+            stroke: '#0b1220',
+            'stroke-width': '0.7'
+          }));
+        });
+
+        const xLabelTimes = times.length === 1
+          ? [first]
+          : [first, times[Math.floor(times.length / 2)], last];
+        xLabelTimes.forEach((time) => {
+          svg.appendChild(svgTextEl(formatTime(time), {
+            x: xFor(time),
+            y: height - 10,
+            fill: '#6f7f9f',
+            'font-size': '8',
+            'text-anchor': 'middle'
+          }));
+        });
+
+        intradayChart.replaceChildren(svg);
+      }
+
+      /* ---------- 知识库 ---------- */
+
+      function getKbCategories(includeDefaults) {
+        const categories = new Set();
+        state.kb.forEach((entry) => {
+          if (entry.category) categories.add(entry.category);
+        });
+        if (includeDefaults) {
+          KB_CATEGORIES.forEach((category) => categories.add(category));
+        }
+        return Array.from(categories);
+      }
+
+      function populateKbCategoryList() {
+        kbCategoryList.replaceChildren();
+        getKbCategories(true).forEach((category) => {
+          const option = document.createElement('option');
+          option.value = category;
+          kbCategoryList.appendChild(option);
+        });
+      }
+
+      function filterKbEntries() {
+        const query = kbSearchTerm.trim().toLocaleLowerCase();
+        return state.kb.filter((entry) => {
+          if (kbCategoryFilter !== 'all' && entry.category !== kbCategoryFilter) return false;
+          if (!query) return true;
+          const haystack = [
+            entry.term,
+            entry.category,
+            entry.definition,
+            entry.notes,
+            ...entry.aliases
+          ].join(' ').toLocaleLowerCase();
+          return haystack.includes(query);
+        });
+      }
+
+      function renderKbCategoryChips() {
+        const categories = getKbCategories(false);
+        if (kbCategoryFilter !== 'all' && !categories.includes(kbCategoryFilter)) {
+          kbCategoryFilter = 'all';
+        }
+
+        kbCategoryChips.replaceChildren();
+
+        const allButton = document.createElement('button');
+        allButton.type = 'button';
+        allButton.className = 'kb-chip';
+        allButton.textContent = `全部 ${state.kb.length}`;
+        if (kbCategoryFilter === 'all') allButton.classList.add('is-active');
+        allButton.addEventListener('click', () => {
+          kbCategoryFilter = 'all';
+          renderKnowledge();
+        });
+        kbCategoryChips.appendChild(allButton);
+
+        categories.forEach((category) => {
+          const count = state.kb.filter((entry) => entry.category === category).length;
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'kb-chip';
+          button.textContent = `${category} ${count}`;
+          if (kbCategoryFilter === category) button.classList.add('is-active');
+          button.addEventListener('click', () => {
+            kbCategoryFilter = category;
+            renderKnowledge();
+          });
+          kbCategoryChips.appendChild(button);
+        });
+      }
+
+      function renderKbList() {
+        const entries = filterKbEntries();
+        kbList.replaceChildren();
+
+        if (!state.kb.length) {
+          kbList.appendChild(createEmptyState('知识库还是空的。点击“新增”，先把常用的业务定义和指标口径记下来。'));
+          kbCount.textContent = '共 0 条知识';
+          return;
+        }
+
+        if (!entries.length) {
+          kbList.appendChild(createEmptyState('没有匹配的知识。换个关键词，或清空分类筛选。'));
+          kbCount.textContent = `共 ${state.kb.length} 条知识`;
+          return;
+        }
+
+        const filtered = kbSearchTerm.trim() || kbCategoryFilter !== 'all';
+        kbCount.textContent = filtered
+          ? `找到 ${entries.length} 条 / 共 ${state.kb.length} 条知识`
+          : `共 ${state.kb.length} 条知识`;
+
+        entries.forEach((entry) => {
+          const card = document.createElement('article');
+          card.className = 'kb-card';
+
+          const head = document.createElement('div');
+          head.className = 'kb-card-head';
+          const term = document.createElement('h3');
+          term.className = 'kb-card-term';
+          term.textContent = entry.term;
+          const category = document.createElement('span');
+          category.className = 'kb-card-category';
+          category.textContent = entry.category;
+          head.append(term, category);
+
+          const definition = document.createElement('p');
+          definition.className = 'kb-card-definition';
+          definition.textContent = entry.definition;
+
+          card.append(head, definition);
+
+          if (entry.aliases.length) {
+            const aliases = document.createElement('p');
+            aliases.className = 'kb-card-meta';
+            aliases.textContent = `别名：${entry.aliases.join('、')}`;
+            card.appendChild(aliases);
+          }
+
+          if (entry.notes) {
+            const notes = document.createElement('p');
+            notes.className = 'kb-card-meta';
+            notes.textContent = `备注：${entry.notes}`;
+            card.appendChild(notes);
+          }
+
+          const source = document.createElement('p');
+          source.className = 'kb-card-meta';
+          source.textContent = `来源：${entry.source || '用户'}`;
+          card.appendChild(source);
+
+          const actions = document.createElement('div');
+          actions.className = 'kb-card-actions';
+
+          const editButton = document.createElement('button');
+          editButton.type = 'button';
+          editButton.className = 'row-button';
+          editButton.textContent = '编辑';
+          editButton.addEventListener('click', () => openKbEditor(entry.id));
+
+          const deleteButton = document.createElement('button');
+          deleteButton.type = 'button';
+          deleteButton.className = 'row-button danger';
+          deleteButton.textContent = '删除';
+          deleteButton.addEventListener('click', () => {
+            openConfirm({
+              title: '删除这条知识？',
+              message: `“${entry.term}”会从知识库移除，之后 AI 分析也不会再使用它。`,
+              okText: '删除',
+              onConfirm: () => deleteKbEntry(entry.id)
+            });
+          });
+
+          actions.append(editButton, deleteButton);
+          card.appendChild(actions);
+          kbList.appendChild(card);
+        });
+      }
+
+      function renderKnowledge() {
+        if (kbSearch.value !== kbSearchTerm) kbSearch.value = kbSearchTerm;
+        populateKbCategoryList();
+        renderKbCategoryChips();
+        renderKbList();
+      }
+
+      function createEmptyState(message) {
+        const empty = document.createElement('p');
+        empty.className = 'empty-state';
+        empty.textContent = message;
+        return empty;
+      }
+
+      function openKbEditor(entryId) {
+        editingKbId = entryId || null;
+        const entry = editingKbId ? state.kb.find((item) => item.id === editingKbId) : null;
+
+        kbEditorTitle.textContent = entry ? '编辑知识' : '新增知识';
+        kbTerm.value = entry ? entry.term : '';
+        kbCategory.value = entry ? entry.category : (kbCategoryFilter !== 'all' ? kbCategoryFilter : '补充知识');
+        kbAliases.value = entry && entry.aliases.length ? entry.aliases.join('，') : '';
+        kbDefinition.value = entry ? entry.definition : '';
+        kbNotes.value = entry ? entry.notes : '';
+        kbFormError.hidden = true;
+        kbFormError.textContent = '';
+        populateKbCategoryList();
+
+        if (!kbEditor.open) kbEditor.showModal();
+        window.setTimeout(() => {
+          if (kbEditor.open) kbTerm.focus();
+        }, 80);
+      }
+
+      function closeKbEditor() {
+        if (kbEditor.open) kbEditor.close();
+        editingKbId = null;
+      }
+
+      function showKbFormError(message) {
+        kbFormError.textContent = message;
+        kbFormError.hidden = false;
+      }
+
+      function saveKbEntry() {
+        const term = kbTerm.value.replace(/\s+/g, ' ').trim();
+        const definition = kbDefinition.value.trim();
+
+        if (!term) {
+          showKbFormError('术语不能为空。');
+          kbTerm.focus();
+          return;
+        }
+        if (!definition) {
+          showKbFormError('定义不能为空。');
+          kbDefinition.focus();
+          return;
+        }
+
+        const category = kbCategory.value.replace(/\s+/g, ' ').trim().slice(0, 30) || '补充知识';
+        const aliases = Array.from(new Set(
+          kbAliases.value
+            .split(/[,，、\n]/)
+            .map((item) => item.replace(/\s+/g, ' ').trim())
+            .filter(Boolean)
+        )).slice(0, 20);
+        const notes = kbNotes.value.trim().slice(0, 2000);
+
+        const duplicate = state.kb.some(
+          (entry) => entry.id !== editingKbId
+            && entry.term.toLocaleLowerCase() === term.toLocaleLowerCase()
+        );
+        if (duplicate) {
+          showKbFormError('这个术语已经存在，请直接编辑原词条。');
+          return;
+        }
+
+        const now = new Date().toISOString();
+        const existingEntry = editingKbId ? state.kb.find((item) => item.id === editingKbId) : null;
+
+        if (editingKbId && !existingEntry) {
+          showKbFormError('要编辑的词条已经不存在。');
+          return;
+        }
+
+        const previousSnapshot = existingEntry
+          ? {
+            term: existingEntry.term,
+            category: existingEntry.category,
+            aliases: existingEntry.aliases.slice(),
+            definition: existingEntry.definition,
+            notes: existingEntry.notes,
+            updatedAt: existingEntry.updatedAt
+          }
+          : null;
+        let createdEntry = null;
+
+        if (existingEntry) {
+          existingEntry.term = term;
+          existingEntry.category = category;
+          existingEntry.aliases = aliases;
+          existingEntry.definition = definition;
+          existingEntry.notes = notes;
+          existingEntry.updatedAt = now;
+        } else {
+          createdEntry = {
+            id: `kb-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`,
+            term,
+            category,
+            aliases,
+            definition,
+            notes,
+            source: '用户',
+            createdAt: now,
+            updatedAt: now
+          };
+          state.kb.push(createdEntry);
+        }
+
+        if (!saveState()) {
+          if (createdEntry) {
+            state.kb = state.kb.filter((item) => item !== createdEntry);
+          } else if (existingEntry && previousSnapshot) {
+            existingEntry.term = previousSnapshot.term;
+            existingEntry.category = previousSnapshot.category;
+            existingEntry.aliases = previousSnapshot.aliases;
+            existingEntry.definition = previousSnapshot.definition;
+            existingEntry.notes = previousSnapshot.notes;
+            existingEntry.updatedAt = previousSnapshot.updatedAt;
+          }
+          showKbFormError('保存失败，请检查浏览器存储是否已满。');
+          return;
+        }
+
+        closeKbEditor();
+        renderKnowledge();
+        renderSettings();
+      }
+
+      function deleteKbEntry(entryId) {
+        const entry = state.kb.find((item) => item.id === entryId);
+        if (!entry) return;
+        const previousKb = state.kb;
+        state.kb = state.kb.filter((item) => item.id !== entryId);
+        if (!saveState()) {
+          state.kb = previousKb;
+          return;
+        }
+        renderKnowledge();
+        renderSettings();
+      }
+
+      function renderSettings() {
+        const dayCount = Object.keys(state.days).length;
+        const eventCount = Object.values(state.days).reduce((sum, day) => sum + dayAddsTotal(day), 0);
+        const sizeChars = JSON.stringify(state).length;
+
+        storageSummary.textContent = `本机保存了 ${dayCount} 天记录、${formatNumber(eventCount)} 条 +1 时间事件、${state.kb.length} 条知识。`;
+        storageDetail.textContent = `数据体积约 ${Math.max(1, Math.round(sizeChars / 1024))} KB；清除网站数据会把这些内容一并清除。`;
+        updateAiSettingsSummary();
+      }
+
+      function showBackupStatus(message) {
+        backupStatus.textContent = message;
+        backupStatus.hidden = !message;
+      }
+
+      function exportBackup() {
+        const payload = {
+          app: 'card-record',
+          version: 3,
+          exportedAt: new Date().toISOString(),
+          tags: state.tags,
+          days: state.days,
+          kb: state.kb
+        };
+
+        const now = new Date();
+        const stamp = `${toDateKey(now).replace(/-/g, '')}-${pad2(now.getHours())}${pad2(now.getMinutes())}`;
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `card-record-backup-${stamp}.json`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        window.setTimeout(() => URL.revokeObjectURL(url), 1500);
+
+        showBackupStatus('已导出完整备份。文件里不包含任何 AI 密钥。');
+      }
+
+      function normalizeImportedState(payload) {
+        if (!payload || typeof payload !== 'object') {
+          throw new Error('文件内容不是有效的备份。');
+        }
+        if (!payload.days || typeof payload.days !== 'object' || Array.isArray(payload.days)) {
+          throw new Error('文件里找不到日期记录。');
+        }
+
+        const tags = Array.isArray(payload.tags)
+          ? payload.tags.map(normalizeTag).filter(Boolean)
+          : [];
+        const days = {};
+
+        Object.keys(payload.days).forEach((key) => {
+          if (!isValidDateKey(key)) return;
+          const source = payload.days[key];
+          if (!source || typeof source !== 'object') return;
+          days[key] = normalizeDay(source, tags);
+        });
+
+        const kb = Array.isArray(payload.kb)
+          ? normalizeKnowledgeBase(payload.kb)
+          : seedKnowledgeBase();
+
+        if (!Object.keys(days).length && !kb.length) {
+          throw new Error('文件里没有可导入的记录或知识。');
+        }
+
+        return { tags, days, kb };
+      }
+
+      function buildImportSummary(imported) {
+        const importedDayCount = Object.keys(imported.days).length;
+        const newDays = Object.keys(imported.days).filter((key) => !state.days[key]).length;
+        const overlappingDays = importedDayCount - newDays;
+        const newTags = imported.tags.filter((tag) => !state.tags.some(
+          (local) => local.id === tag.id || local.name === tag.name
+        )).length;
+        const newKb = imported.kb.filter((entry) => !state.kb.some(
+          (local) => local.id === entry.id
+            || local.term.toLocaleLowerCase() === entry.term.toLocaleLowerCase()
+        )).length;
+
+        const mergeText = `文件包含 ${importedDayCount} 天记录、${imported.tags.length} 个地点标签、${imported.kb.length} 条知识。“只补缺失”会新增 ${newDays} 天、${newTags} 个标签、${newKb} 条知识；${overlappingDays} 天已有日期保留本机，不覆盖、不累加。`;
+        const overwriteText = '“覆盖全部”会用文件里的数据替换本机全部数据；不可撤销。';
+        return { mergeText, overwriteText };
+      }
+
+      function openImportDialog(imported) {
+        pendingImport = imported;
+        const summary = buildImportSummary(imported);
+        importSummary.textContent = summary.mergeText;
+        importWarning.textContent = `${summary.overwriteText} 建议先导出当前数据。`;
+        if (!importDialog.open) importDialog.showModal();
+      }
+
+      function mergeImportedState(imported) {
+        const idMap = new Map();
+
+        imported.tags.forEach((tag) => {
+          const byId = state.tags.find((local) => local.id === tag.id);
+          if (byId) {
+            idMap.set(tag.id, byId.id);
+            return;
+          }
+          const byName = state.tags.find(
+            (local) => local.name.toLocaleLowerCase() === tag.name.toLocaleLowerCase()
+          );
+          if (byName) {
+            idMap.set(tag.id, byName.id);
+            return;
+          }
+          state.tags.push({ ...tag });
+          idMap.set(tag.id, tag.id);
+        });
+
+        Object.keys(imported.days).forEach((key) => {
+          if (state.days[key]) return;
+          const day = imported.days[key];
+          let mappedId = day.tagId || null;
+          if (mappedId) {
+            mappedId = idMap.get(mappedId) || (state.tags.some((tag) => tag.id === mappedId) ? mappedId : null);
+          }
+          const localTag = mappedId ? state.tags.find((tag) => tag.id === mappedId) : null;
+          state.days[key] = {
+            ...day,
+            tagId: localTag ? localTag.id : null,
+            tagName: localTag ? localTag.name : day.tagName,
+            tagColor: localTag ? localTag.color : day.tagColor,
+            counts: { ...day.counts },
+            adds: normalizeAdds(day.adds)
+          };
+        });
+
+        imported.kb.forEach((entry) => {
+          if (state.kb.some((local) => local.id === entry.id)) return;
+          if (state.kb.some((local) => local.term.toLocaleLowerCase() === entry.term.toLocaleLowerCase())) return;
+          state.kb.push({ ...entry, aliases: [...entry.aliases] });
+        });
+      }
+
+      function applyPendingImport(mode) {
+        if (!pendingImport) return;
+        const imported = pendingImport;
+        pendingImport = null;
+        const previousRaw = JSON.stringify(state);
+
+        if (mode === 'overwrite') {
+          state = {
+            version: 3,
+            tags: imported.tags.map((tag) => ({ ...tag })),
+            days: imported.days,
+            kb: imported.kb
+          };
+        } else {
+          mergeImportedState(imported);
+        }
+
+        if (importDialog.open) importDialog.close();
+        const saved = saveState();
+        if (!saved) {
+          state = normalizeState(JSON.parse(previousRaw));
+        }
+
+        renderAll();
+        renderKnowledge();
+        if (activeView === 'analysis') renderAnalysis();
+        renderSettings();
+        showBackupStatus(
+          saved
+            ? (mode === 'overwrite'
+              ? '已用备份覆盖本机数据。'
+              : '已合并：只补充了本机缺少的日期与知识。')
+            : '导入失败：本机存储写入失败，已恢复为导入前的数据。'
+        );
+      }
+
+      function readFileAsText(file) {
+        if (typeof file.text === 'function') return file.text();
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(String(reader.result || ''));
+          reader.onerror = () => reject(reader.error || new Error('文件读取失败。'));
+          reader.readAsText(file);
+        });
+      }
+
+      function handleImportFile(file) {
+        if (!file) return;
+
+        if (file.size > 8 * 1024 * 1024) {
+          showBackupStatus('导入失败：备份文件超过 8MB，无法读取。');
+          importBackupInput.value = '';
+          return;
+        }
+
+        readFileAsText(file)
+          .then((text) => {
+            const payload = JSON.parse(text);
+            const imported = normalizeImportedState(payload);
+            openImportDialog(imported);
+          })
+          .catch((error) => {
+            showBackupStatus(`导入失败：${error && error.message ? error.message : '文件不是有效的备份。'}`);
+          })
+          .finally(() => {
+            importBackupInput.value = '';
+          });
+      }
+
+      /* ---------- AI 配置 ---------- */
+
+      function defaultAiConfig() {
+        const providers = {};
+        Object.keys(AI_PROVIDER_PRESETS).forEach((providerId) => {
+          const preset = AI_PROVIDER_PRESETS[providerId];
+          providers[providerId] = {
+            baseUrl: preset.baseUrl,
+            model: preset.model,
+            apiKey: ''
+          };
+        });
+        return { provider: 'deepseek', providers };
+      }
+
+      function normalizeAiConfig(parsed) {
+        const base = defaultAiConfig();
+        if (!parsed || typeof parsed !== 'object') return base;
+
+        const provider = parsed.provider && AI_PROVIDER_PRESETS[parsed.provider]
+          ? parsed.provider
+          : base.provider;
+        const providers = {};
+
+        Object.keys(AI_PROVIDER_PRESETS).forEach((providerId) => {
+          const preset = AI_PROVIDER_PRESETS[providerId];
+          const source = parsed.providers && parsed.providers[providerId]
+            && typeof parsed.providers[providerId] === 'object'
+            ? parsed.providers[providerId]
+            : {};
+          providers[providerId] = {
+            baseUrl: typeof source.baseUrl === 'string' && source.baseUrl.trim()
+              ? source.baseUrl.trim()
+              : preset.baseUrl,
+            model: typeof source.model === 'string' && source.model.trim()
+              ? source.model.trim()
+              : preset.model,
+            apiKey: typeof source.apiKey === 'string' ? source.apiKey.trim() : ''
+          };
+        });
+
+        return { provider, providers };
+      }
+
+      function loadAiConfig() {
+        try {
+          const raw = window.localStorage.getItem(AI_STORAGE_KEY);
+          if (!raw) return defaultAiConfig();
+          return normalizeAiConfig(JSON.parse(raw));
+        } catch (error) {
+          return defaultAiConfig();
+        }
+      }
+
+      function saveAiConfig() {
+        try {
+          window.localStorage.setItem(AI_STORAGE_KEY, JSON.stringify(aiConfig));
+          return true;
+        } catch (error) {
+          return false;
+        }
+      }
+
+      function getActiveAiProviderConfig() {
+        const providerId = aiConfig.provider;
+        const preset = AI_PROVIDER_PRESETS[providerId] || AI_PROVIDER_PRESETS.deepseek;
+        const saved = aiConfig.providers[providerId];
+        return saved || { baseUrl: preset.baseUrl, model: preset.model, apiKey: '' };
+      }
+
+      function getAiProviderLabel(providerId) {
+        return (AI_PROVIDER_PRESETS[providerId] && AI_PROVIDER_PRESETS[providerId].label) || '自定义接口';
+      }
+
+      function getAiKeyMask(apiKey) {
+        const key = String(apiKey || '');
+        if (!key) return '';
+        if (key.length <= 4) return '••••';
+        return `••••••${key.slice(-4)}`;
+      }
+
+      function hasAiKey() {
+        return Boolean(getActiveAiProviderConfig().apiKey);
+      }
+
+      function updateAiSettingsSummary() {
+        if (!aiStatusSummary) return;
+        const provider = aiConfig.provider;
+        const config = getActiveAiProviderConfig();
+        const label = getAiProviderLabel(provider);
+        const model = config.model || '未设置模型';
+
+        if (config.apiKey) {
+          aiStatusSummary.textContent = `已配置：${label} · ${model} · 密钥 ${getAiKeyMask(config.apiKey)}`;
+        } else {
+          aiStatusSummary.textContent = `未配置 API 密钥（${label} · ${model}）`;
+        }
+        if (clearAiKeyButton) clearAiKeyButton.disabled = !config.apiKey;
+      }
+
+      function showAiConfigError(message) {
+        aiConfigError.textContent = message;
+        aiConfigError.hidden = false;
+      }
+
+      function clearAiConfigError() {
+        aiConfigError.textContent = '';
+        aiConfigError.hidden = true;
+      }
+
+      function loadAiProviderFields(providerId) {
+        const provider = AI_PROVIDER_PRESETS[providerId] ? providerId : 'deepseek';
+        const preset = AI_PROVIDER_PRESETS[provider];
+        const config = aiConfig.providers[provider] || {
+          baseUrl: preset.baseUrl,
+          model: preset.model,
+          apiKey: ''
+        };
+
+        aiProvider.value = provider;
+        aiBaseUrl.value = config.baseUrl || preset.baseUrl || '';
+        aiModel.value = config.model || preset.model || '';
+        aiApiKey.value = '';
+        aiKeyStatus.textContent = config.apiKey
+          ? `当前已保存密钥：${getAiKeyMask(config.apiKey)}。留空不修改，输入新密钥可替换。`
+          : '当前尚未保存密钥。';
+        aiApiKey.placeholder = config.apiKey
+          ? '已保存；留空不修改'
+          : '粘贴 API 密钥';
+        aiClearKeyButton.disabled = !config.apiKey;
+        clearAiConfigError();
+      }
+
+      function openAiConfigDialog(fromSheet) {
+        aiConfigReturnToSheet = Boolean(fromSheet);
+        if (fromSheet && aiSheet.open) aiSheet.close();
+        aiProvider.value = aiConfig.provider;
+        loadAiProviderFields(aiConfig.provider);
+        if (!aiConfigDialog.open) aiConfigDialog.showModal();
+      }
+
+      function saveAiConfigFromForm() {
+        const provider = aiProvider.value;
+        const preset = AI_PROVIDER_PRESETS[provider];
+        if (!preset) {
+          showAiConfigError('请选择服务商。');
+          return;
+        }
+
+        const baseUrl = aiBaseUrl.value.trim().replace(/\/+$/, '');
+        const model = aiModel.value.trim();
+        if (!baseUrl) {
+          showAiConfigError('Base URL 不能为空。');
+          aiBaseUrl.focus();
+          return;
+        }
+        if (!/^https?:\/\//i.test(baseUrl)) {
+          showAiConfigError('Base URL 需要以 https:// 或 http:// 开头。');
+          aiBaseUrl.focus();
+          return;
+        }
+        if (!model) {
+          showAiConfigError('模型名称不能为空。');
+          aiModel.focus();
+          return;
+        }
+
+        const existing = aiConfig.providers[provider] || {
+          baseUrl: preset.baseUrl,
+          model: preset.model,
+          apiKey: ''
+        };
+        const keyInput = aiApiKey.value.trim();
+        const next = {
+          baseUrl,
+          model,
+          apiKey: keyInput || existing.apiKey || ''
+        };
+
+        const previousProvider = aiConfig.provider;
+        const previousConfig = existing;
+        aiConfig.provider = provider;
+        aiConfig.providers[provider] = next;
+
+        if (!saveAiConfig()) {
+          aiConfig.provider = previousProvider;
+          aiConfig.providers[provider] = previousConfig;
+          showAiConfigError('保存失败，请检查浏览器存储是否可用。');
+          return;
+        }
+
+        markAiReportStale();
+        aiConfigDialog.close();
+      }
+
+      function clearProviderKey(providerId) {
+        const provider = AI_PROVIDER_PRESETS[providerId] ? providerId : null;
+        if (!provider) return false;
+        const preset = AI_PROVIDER_PRESETS[provider];
+        const config = aiConfig.providers[provider] || {
+          baseUrl: preset.baseUrl,
+          model: preset.model,
+          apiKey: ''
+        };
+        const previousKey = config.apiKey;
+        config.apiKey = '';
+        if (!saveAiConfig()) {
+          config.apiKey = previousKey;
+          showStorageError('AI 密钥清除失败，请检查浏览器存储。');
+          return false;
+        }
+
+        if (aiProvider.value === provider && aiConfigDialog.open) {
+          loadAiProviderFields(provider);
+        }
+        updateAiSettingsSummary();
+        if (aiSheet.open) updateAiSheetConfigState();
+        return true;
+      }
+
+      function clearActiveAiKey() {
+        const provider = aiConfig.provider;
+        const config = getActiveAiProviderConfig();
+        if (!config.apiKey) return;
+        openConfirm({
+          title: '清除 AI 密钥？',
+          message: `会从本机移除 ${getAiProviderLabel(provider)} 的 API 密钥。之后无法调用 AI，但记录和知识库不受影响。`,
+          okText: '清除',
+          onConfirm: () => {
+            clearProviderKey(provider);
+            renderSettings();
+          }
+        });
+      }
+
+      function updateAiSheetConfigState() {
+        const config = getActiveAiProviderConfig();
+        aiSheetModel.textContent = `${getAiProviderLabel(aiConfig.provider)} · ${config.model || '未设置模型'}`;
+        aiKeyWarning.hidden = Boolean(config.apiKey);
+        aiGenerateButton.disabled = !config.apiKey || aiLoadingState;
+        aiGenerateButton.textContent = aiLoadingState ? '分析中…' : '生成分析';
+      }
+
+      function normalizeAiFilters(filters) {
+        const today = toDateKey(new Date());
+        const start = filters && isValidDateKey(filters.start) ? filters.start : addDays(today, -6);
+        const end = filters && isValidDateKey(filters.end) ? filters.end : today;
+        const granularity = filters && ['day', 'week', 'month'].includes(filters.granularity)
+          ? filters.granularity
+          : 'day';
+        const scene = filters && typeof filters.scene === 'string' ? filters.scene : 'all';
+        return {
+          start: start > end ? end : start,
+          end: start > end ? start : end,
+          granularity,
+          scene
+        };
+      }
+
+      function populateAiSceneSelect() {
+        const map = new Map();
+        Object.values(state.days).forEach((day) => {
+          if (!day) return;
+          const key = sceneKeyForDay(day);
+          if (map.has(key)) return;
+          map.set(key, {
+            label: key === 'none' ? '未设置地点' : (day.tagName || '历史地点')
+          });
+        });
+
+        const entries = Array.from(map.entries())
+          .sort((a, b) => a[1].label.localeCompare(b[1].label, 'zh-Hans-CN'));
+        aiScene.replaceChildren();
+
+        const all = document.createElement('option');
+        all.value = 'all';
+        all.textContent = '全部场景';
+        aiScene.appendChild(all);
+
+        entries.forEach(([key, info]) => {
+          const option = document.createElement('option');
+          option.value = key;
+          option.textContent = info.label;
+          aiScene.appendChild(option);
+        });
+
+        if (!Array.from(aiScene.options).some((option) => option.value === aiFilters.scene)) {
+          aiFilters.scene = 'all';
+        }
+        aiScene.value = aiFilters.scene;
+      }
+
+      function syncAiMetricCheckboxes() {
+        aiMetricCheckboxes.forEach((checkbox) => {
+          checkbox.checked = aiMetricSelection[checkbox.value] !== false;
+        });
+      }
+
+      function getSelectedAiMetrics() {
+        const metrics = {};
+        aiMetricCheckboxes.forEach((checkbox) => {
+          metrics[checkbox.value] = checkbox.checked;
+        });
+        return metrics;
+      }
+
+      function getAiKbCandidates(metrics) {
+        const terms = new Set([
+          '新增次数',
+          '当前数量',
+          '当前客户转化树关系',
+          '客户记录去重',
+          '时间数据规则'
+        ]);
+
+        if (metrics.trend) {
+          terms.add('日/周/月');
+        }
+        if (metrics.scenes) {
+          terms.add('场景');
+        }
+        if (metrics.leaves || metrics.funnel) {
+          [
+            '拒绝开卡',
+            '开卡中途失败',
+            '进件成功',
+            '进件失败',
+            '客户毫无兴趣',
+            '未打招呼',
+            '草泥马',
+            '未开卡'
+          ].forEach((term) => terms.add(term));
+        }
+        if (metrics.leaves) {
+          ['持续交谈', '征信'].forEach((term) => terms.add(term));
+        }
+        if (metrics.funnel) {
+          [
+            '漏斗',
+            '转化率',
+            '总客户',
+            '已打招呼',
+            '客户有过询问',
+            '开卡成功',
+            '进件成功',
+            '未开卡',
+            '开卡',
+            '进件',
+            '分中心审批',
+            '持续交谈',
+            '征信'
+          ].forEach((term) => terms.add(term));
+        }
+        if (metrics.time) {
+          ['活跃时长', '首次/末次操作', '场景', '时间数据规则'].forEach((term) => terms.add(term));
+        }
+
+        return state.kb.filter((entry) => terms.has(entry.term) || entry.source === '用户');
+      }
+
+      function updateAiKbCount() {
+        const candidates = getAiKbCandidates(getSelectedAiMetrics());
+        const selected = candidates.filter((entry) => aiKbSelection.get(entry.id) !== false).length;
+        aiKbCount.textContent = `自动匹配 ${candidates.length} 条（含你的自定义词条），已选 ${selected} 条；发送前可取消勾选。`;
+      }
+
+      function renderAiKnowledgeList() {
+        const candidates = getAiKbCandidates(getSelectedAiMetrics());
+        candidates.forEach((entry) => {
+          if (!aiKbSelection.has(entry.id)) aiKbSelection.set(entry.id, true);
+        });
+
+        aiKbList.replaceChildren();
+        if (!candidates.length) {
+          aiKbList.appendChild(createEmptyState('当前指标没有匹配到知识库词条。'));
+          updateAiKbCount();
+          return;
+        }
+
+        candidates.forEach((entry) => {
+          const label = document.createElement('label');
+          label.className = 'ai-kb-item';
+
+          const checkbox = document.createElement('input');
+          checkbox.type = 'checkbox';
+          checkbox.dataset.kbId = entry.id;
+          checkbox.checked = aiKbSelection.get(entry.id) !== false;
+
+          const main = document.createElement('span');
+          main.className = 'ai-kb-item-main';
+
+          const head = document.createElement('span');
+          head.className = 'ai-kb-item-head';
+          const term = document.createElement('span');
+          term.className = 'ai-kb-item-term';
+          term.textContent = entry.term;
+          const category = document.createElement('span');
+          category.className = 'ai-kb-item-category';
+          category.textContent = entry.category;
+          head.append(term, category);
+
+          const definition = document.createElement('span');
+          definition.className = 'ai-kb-item-definition';
+          const text = entry.definition.length > 120
+            ? `${entry.definition.slice(0, 120)}…`
+            : entry.definition;
+          definition.textContent = text;
+
+          main.append(head, definition);
+          label.append(checkbox, main);
+          aiKbList.appendChild(label);
+        });
+
+        updateAiKbCount();
+      }
+
+      function getSelectedAiKbEntries() {
+        const candidates = getAiKbCandidates(getSelectedAiMetrics());
+        return candidates.filter((entry) => aiKbSelection.get(entry.id) !== false);
+      }
+
+      function clearAiError() {
+        aiError.textContent = '';
+        aiError.hidden = true;
+      }
+
+      function showAiError(message) {
+        aiError.textContent = message;
+        aiError.hidden = false;
+      }
+
+      function setAiLoading(loading) {
+        aiLoadingState = loading;
+        aiLoading.hidden = !loading;
+        aiGenerateButton.disabled = loading || !hasAiKey();
+        aiGenerateButton.textContent = loading ? '分析中…' : '生成分析';
+      }
+
+      function clearAiReport() {
+        aiReportText = '';
+        aiReportStale = false;
+        aiReport.hidden = true;
+        aiReport.classList.remove('is-stale');
+        aiReport.replaceChildren();
+        aiCopyButton.hidden = true;
+        aiReportNote.hidden = true;
+        aiReportNote.textContent = '';
+      }
+
+      function updateAiReportNote() {
+        if (!aiReportText) {
+          aiReportNote.hidden = true;
+          return;
+        }
+        aiReportNote.hidden = false;
+        aiReportNote.textContent = aiReportStale
+          ? '条件已变更，下面的报告可能不再对应当前条件；请重新生成。以下内容由 AI 生成，可能有误，请结合数据判断。'
+          : '以下内容由 AI 生成，可能有误，请结合数据判断。';
+      }
+
+      function markAiReportStale() {
+        if (!aiReportText) return;
+        aiReportStale = true;
+        aiReport.classList.add('is-stale');
+        updateAiReportNote();
+      }
+
+      function openAiSheet(filters) {
+        const next = normalizeAiFilters(filters);
+        const previous = aiFilters ? JSON.stringify(aiFilters) : null;
+
+        aiFilters = next;
+        aiStart.value = aiFilters.start;
+        aiEnd.value = aiFilters.end;
+        aiGranularity.value = aiFilters.granularity;
+        populateAiSceneSelect();
+        syncAiMetricCheckboxes();
+        renderAiKnowledgeList();
+        clearAiError();
+        updateAiSheetConfigState();
+        if (!aiSheet.open) aiSheet.showModal();
+        if (previous && previous !== JSON.stringify(aiFilters)) markAiReportStale();
+      }
+
+      function openAiSheetFromAnalysis() {
+        if (!analysisFilters) analysisFilters = defaultAnalysisFilters();
+        openAiSheet(analysisFilters);
+      }
+
+      function openAiSheetFromRecord() {
+        const day = currentDay();
+        const filters = {
+          start: selectedDate,
+          end: selectedDate,
+          granularity: 'day',
+          scene: day && day.tagName ? sceneKeyForDay(day) : 'all'
+        };
+        analysisFilters = { ...filters };
+        setActiveView('analysis');
+        openAiSheet(filters);
+      }
+
+      function buildAiPayload() {
+        const data = buildAnalysisData(aiFilters);
+        const metrics = getSelectedAiMetrics();
+        const payload = {
+          generatedAt: new Date().toISOString(),
+          range: {
+            start: aiFilters.start,
+            end: aiFilters.end,
+            granularity: aiFilters.granularity,
+            scene: aiFilters.scene === 'all' ? '全部场景' : sceneLabelForKey(aiFilters.scene),
+            daysInRange: dateKeysInRange(aiFilters.start, aiFilters.end).length,
+            includedDays: data.filteredDays.length,
+            recordedDays: data.recordedDays,
+            activeDays: data.activeDays,
+            legacyDays: data.legacyDays
+          },
+          summary: {
+            currentTotal: data.currentTotal,
+            addsTotal: data.addsTotal,
+            recordedDays: data.recordedDays,
+            activeDays: data.activeDays,
+            legacyDays: data.legacyDays
+          },
+          caveats: [
+            '新增次数只统计 +1 事件；当前数量是经过 −1 修正后的最终值，两者可能不一致。',
+            '旧数据只有每天汇总数字，没有 +1 时间明细；时间统计只覆盖有 +1 事件的天。',
+            '每天独立统计；周/月直接相加，不做跨日客户去重。',
+            '场景 = 当天地点标签，一天一个场景；当天改地点会把当天全部记录归到新地点。',
+            '漏斗和转化率按当前数量计算；分母为 0 时不可计算。',
+            '“未开卡”不是当前树上的节点，只是拒绝开卡与开卡中途失败的统称。'
+          ]
+        };
+
+        if (metrics.trend) {
+          payload.trend = data.buckets.map((bucket) => ({
+            period: bucket.label,
+            adds: bucket.adds,
+            current: bucket.current
+          }));
+        }
+        if (metrics.leaves) {
+          payload.leaves = data.leafStats.map((item) => ({
+            name: LEAF_LABELS[item.key],
+            current: item.current,
+            adds: item.adds
+          }));
+        }
+        if (metrics.scenes) {
+          payload.scenes = data.sceneStats.map((scene) => ({
+            name: scene.label,
+            current: scene.current,
+            adds: scene.adds,
+            days: scene.days
+          }));
+        }
+        if (metrics.funnel) {
+          payload.funnel = buildFunnelData(data);
+        }
+        if (metrics.time) {
+          payload.time = buildTimeData(data);
+        }
+
+        return { payload, metrics };
+      }
+
+      function buildAiUserPrompt(payload, metrics, selectedKb, focus) {
+        const selectedLabels = Object.keys(AI_METRIC_LABELS)
+          .filter((key) => metrics[key])
+          .map((key) => AI_METRIC_LABELS[key]);
+        const unselectedLabels = Object.keys(AI_METRIC_LABELS)
+          .filter((key) => !metrics[key])
+          .map((key) => AI_METRIC_LABELS[key]);
+        const kbText = selectedKb.length
+          ? selectedKb.map((entry) => {
+            const aliases = entry.aliases.length ? `（别名：${entry.aliases.join('、')}）` : '';
+            const notes = entry.notes ? ` 备注：${entry.notes}` : '';
+            return `- ${entry.term}${aliases}【${entry.category}】：${entry.definition}${notes}`;
+          }).join('\n')
+          : '（本次没有选择知识库词条）';
+        const focusText = focus ? `\n用户特别注意的问题：${focus}\n` : '';
+        const unselectedText = unselectedLabels.length
+          ? `未选择的指标：${unselectedLabels.join('、')}。不要编造这些指标的分析。`
+          : '';
+
+        return [
+          '请分析下面这份个人信用卡开卡记录，并给出可执行建议。',
+          `分析范围：${formatDateRange(aiFilters.start, aiFilters.end)}；场景：${aiFilters.scene === 'all' ? '全部场景' : sceneLabelForKey(aiFilters.scene)}；趋势粒度：${aiFilters.granularity === 'day' ? '日' : aiFilters.granularity === 'week' ? '周' : '月'}。`,
+          `本次选择的指标：${selectedLabels.join('、') || '仅汇总'}。${unselectedText}`,
+          focusText,
+          '【聚合数据】',
+          JSON.stringify(payload, null, 2),
+          '',
+          '【知识库（术语口径以此为准）】',
+          kbText,
+          '',
+          '请按“结论摘要、趋势与异常、转化漏斗瓶颈、时间规律、可执行建议、数据限制”输出中文报告。不要使用表格，不要复述整段 JSON。'
+        ].join('\n');
+      }
+
+      function buildChatEndpoint(baseUrl) {
+        const trimmed = String(baseUrl || '').trim().replace(/\/+$/, '');
+        if (/\/chat\/completions$/i.test(trimmed)) return trimmed;
+        return `${trimmed}/chat/completions`;
+      }
+
+      function aiHttpErrorMessage(status, apiMessage) {
+        const detail = apiMessage ? ` 服务商返回：${String(apiMessage).slice(0, 160)}` : '';
+        if (status === 400) return `请求被服务商拒绝（HTTP 400）。${detail}`;
+        if (status === 401 || status === 403) return `API 密钥无效或没有权限（HTTP ${status}）。${detail}`;
+        if (status === 402) return `账户余额不足（HTTP 402）。${detail}`;
+        if (status === 404) return `接口地址或模型不存在（HTTP 404）。请检查 Base URL 和模型名称。${detail}`;
+        if (status === 429) return `请求太频繁或额度受限（HTTP 429）。${detail}`;
+        if (status >= 500) return `服务商暂时异常（HTTP ${status}）。${detail}`;
+        return `请求失败（HTTP ${status}）。${detail}`;
+      }
+
+      async function callAiModel(systemPrompt, userPrompt) {
+        const config = getActiveAiProviderConfig();
+        const baseUrl = config.baseUrl.trim();
+        const model = config.model.trim();
+        const apiKey = config.apiKey.trim();
+
+        if (!baseUrl) throw new Error('还没有设置 Base URL。');
+        if (!model) throw new Error('还没有设置模型名称。');
+        if (!apiKey) throw new Error('还没有设置 API 密钥。');
+
+        const controller = new AbortController();
+        const timer = window.setTimeout(() => controller.abort(), 90000);
+
+        const requestBody = {
+          model,
+          messages: [
+            { role: 'system', content: systemPrompt },
+            { role: 'user', content: userPrompt }
+          ],
+          temperature: 0.3,
+          max_tokens: 1800,
+          stream: false
+        };
+        if (aiConfig.provider === 'deepseek') {
+          requestBody.thinking = { type: 'disabled' };
+        }
+
+        try {
+          const response = await fetch(buildChatEndpoint(baseUrl), {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${apiKey}`,
+              Accept: 'application/json'
+            },
+            body: JSON.stringify(requestBody),
+            signal: controller.signal
+          });
+
+          const data = await response.json().catch(() => null);
+          if (!response.ok) {
+            const apiMessage = data && data.error && data.error.message
+              ? data.error.message
+              : '';
+            throw new Error(aiHttpErrorMessage(response.status, apiMessage));
+          }
+
+          const content = data && data.choices && data.choices[0]
+            && data.choices[0].message && data.choices[0].message.content;
+          if (!content || !String(content).trim()) {
+            throw new Error('模型没有返回分析内容。');
+          }
+          return String(content).trim();
+        } catch (error) {
+          if (error && error.name === 'AbortError') {
+            throw new Error('请求超时（90 秒）。可以稍后重试，或换一个更快的模型。');
+          }
+          if (error instanceof TypeError) {
+            throw new Error('网络请求失败。可能是网络、跨域或服务商不可达；DeepSeek 和 OpenRouter 支持浏览器直连，请检查网络和 Base URL。');
+          }
+          throw error;
+        } finally {
+          window.clearTimeout(timer);
+        }
+      }
+
+      function appendAiInline(parent, text) {
+        const parts = String(text || '').split(/(\*\*[^*]+\*\*)/g);
+        parts.forEach((part) => {
+          if (!part) return;
+          if (part.length > 4 && part.startsWith('**') && part.endsWith('**')) {
+            const strong = document.createElement('strong');
+            strong.textContent = part.slice(2, -2);
+            parent.appendChild(strong);
+          } else {
+            parent.appendChild(document.createTextNode(part));
+          }
+        });
+      }
+
+      function renderAiReport(text) {
+        aiReport.replaceChildren();
+        const lines = String(text || '').replace(/\r\n/g, '\n').split('\n');
+        let list = null;
+        let listType = '';
+
+        const closeList = () => {
+          if (list) {
+            aiReport.appendChild(list);
+            list = null;
+            listType = '';
+          }
+        };
+
+        lines.forEach((line) => {
+          const trimmed = line.trim();
+          if (!trimmed) {
+            closeList();
+            return;
+          }
+
+          const heading = trimmed.match(/^(#{1,4})\s+(.*)$/);
+          if (heading) {
+            closeList();
+            const level = heading[1].length;
+            const element = document.createElement(level === 1 ? 'h3' : level === 2 ? 'h4' : 'h5');
+            appendAiInline(element, heading[2]);
+            aiReport.appendChild(element);
+            return;
+          }
+
+          const bullet = trimmed.match(/^[-*•·]\s+(.*)$/);
+          if (bullet) {
+            if (!list || listType !== 'ul') {
+              closeList();
+              list = document.createElement('ul');
+              listType = 'ul';
+            }
+            const item = document.createElement('li');
+            appendAiInline(item, bullet[1]);
+            list.appendChild(item);
+            return;
+          }
+
+          const numbered = trimmed.match(/^\d+[.、)]\s+(.*)$/);
+          if (numbered) {
+            if (!list || listType !== 'ol') {
+              closeList();
+              list = document.createElement('ol');
+              listType = 'ol';
+            }
+            const item = document.createElement('li');
+            appendAiInline(item, numbered[1]);
+            list.appendChild(item);
+            return;
+          }
+
+          closeList();
+          const paragraph = document.createElement('p');
+          appendAiInline(paragraph, trimmed);
+          aiReport.appendChild(paragraph);
+        });
+
+        closeList();
+      }
+
+      function copyAiReport() {
+        if (!aiReportText) return;
+        const done = () => {
+          const oldText = aiCopyButton.textContent;
+          aiCopyButton.textContent = '已复制';
+          window.setTimeout(() => {
+            aiCopyButton.textContent = oldText;
+          }, 1500);
+        };
+
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(aiReportText).then(done).catch(() => {
+            fallbackCopyAiReport(done);
+          });
+        } else {
+          fallbackCopyAiReport(done);
+        }
+      }
+
+      function fallbackCopyAiReport(done) {
+        const textarea = document.createElement('textarea');
+        textarea.value = aiReportText;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'fixed';
+        textarea.style.left = '-9999px';
+        document.body.appendChild(textarea);
+        textarea.select();
+        try {
+          document.execCommand('copy');
+          done();
+        } catch (error) {
+          showAiError('复制失败，请长按报告手动复制。');
+        }
+        textarea.remove();
+      }
+
+      async function generateAiAnalysis() {
+        clearAiError();
+
+        if (!hasAiKey()) {
+          updateAiSheetConfigState();
+          showAiError('请先配置 API 密钥。');
+          return;
+        }
+        if (aiLoadingState) return;
+
+        const metrics = getSelectedAiMetrics();
+        if (!Object.values(metrics).some(Boolean)) {
+          showAiError('至少选择一个参与分析的指标。');
+          return;
+        }
+
+        const rangeKeys = dateKeysInRange(aiFilters.start, aiFilters.end);
+        if (!rangeKeys.length) {
+          showAiError('日期范围无效，请重新选择。');
+          return;
+        }
+        if (rangeKeys.length > 366) {
+          showAiError('AI 分析一次最多 366 天。请缩小日期范围，或改用周/月粒度。');
+          return;
+        }
+
+        const selectedKb = getSelectedAiKbEntries();
+        const focus = aiFocus.value.trim();
+        const { payload, metrics: selectedMetrics } = buildAiPayload();
+        const userPrompt = buildAiUserPrompt(payload, selectedMetrics, selectedKb, focus);
+
+        clearAiReport();
+        setAiLoading(true);
+
+        try {
+          const content = await callAiModel(AI_SYSTEM_PROMPT, userPrompt);
+          aiReportText = content;
+          aiReportStale = false;
+          renderAiReport(content);
+          aiReport.hidden = false;
+          aiCopyButton.hidden = false;
+          updateAiReportNote();
+        } catch (error) {
+          showAiError(error && error.message ? error.message : 'AI 分析失败，请稍后重试。');
+        } finally {
+          setAiLoading(false);
+          updateAiSheetConfigState();
+        }
+      }
+
       /* ---------- 确认框 ---------- */
 
       function openConfirm(options) {
@@ -2526,10 +7050,214 @@
 
       tagManager.addEventListener('close', () => {
         if (tagPicker.open) renderTagOptions();
+        if (activeView === 'settings') renderSettings();
       });
 
       confirmDialog.addEventListener('close', () => {
         confirmAction = null;
+      });
+
+      navButtons.forEach((button) => {
+        button.addEventListener('click', () => setActiveView(button.dataset.view));
+      });
+
+      analysisGranularityButtons.forEach((button) => {
+        button.addEventListener('click', () => {
+          if (!analysisFilters) analysisFilters = defaultAnalysisFilters();
+          analysisFilters.granularity = button.dataset.granularity;
+          renderAnalysis();
+        });
+      });
+
+      analysisStart.addEventListener('change', () => {
+        if (!isValidDateKey(analysisStart.value)) return;
+        if (!analysisFilters) analysisFilters = defaultAnalysisFilters();
+        analysisFilters.start = analysisStart.value;
+        if (analysisFilters.start > analysisFilters.end) analysisFilters.end = analysisFilters.start;
+        renderAnalysis();
+      });
+
+      analysisEnd.addEventListener('change', () => {
+        if (!isValidDateKey(analysisEnd.value)) return;
+        if (!analysisFilters) analysisFilters = defaultAnalysisFilters();
+        analysisFilters.end = analysisEnd.value;
+        if (analysisFilters.end < analysisFilters.start) analysisFilters.start = analysisFilters.end;
+        renderAnalysis();
+      });
+
+      analysisQuickButtons.forEach((button) => {
+        button.addEventListener('click', () => {
+          const preset = getQuickRange(button.dataset.range);
+          if (!preset) return;
+          analysisFilters = {
+            ...preset,
+            scene: analysisFilters ? analysisFilters.scene : 'all'
+          };
+          renderAnalysis();
+        });
+      });
+
+      analysisScene.addEventListener('change', () => {
+        if (!analysisFilters) analysisFilters = defaultAnalysisFilters();
+        analysisFilters.scene = analysisScene.value;
+        renderAnalysis();
+      });
+
+      intradayDate.addEventListener('change', () => {
+        if (!isValidDateKey(intradayDate.value)) return;
+        intradayDateValue = intradayDate.value;
+        renderIntraday();
+      });
+
+      intradayLeaf.addEventListener('change', () => {
+        intradayLeafValue = intradayLeaf.value;
+        renderIntraday();
+      });
+
+      kbSearch.addEventListener('input', () => {
+        kbSearchTerm = kbSearch.value;
+        renderKnowledge();
+      });
+
+      kbAddButton.addEventListener('click', () => openKbEditor(null));
+
+      [kbTerm, kbCategory, kbAliases, kbDefinition, kbNotes].forEach((input) => {
+        input.addEventListener('input', () => {
+          if (!kbFormError.hidden) {
+            kbFormError.hidden = true;
+            kbFormError.textContent = '';
+          }
+        });
+      });
+
+      kbForm.addEventListener('submit', (event) => {
+        event.preventDefault();
+        saveKbEntry();
+      });
+
+      kbCancel.addEventListener('click', closeKbEditor);
+
+      kbEditor.addEventListener('close', () => {
+        editingKbId = null;
+      });
+
+      settingsTagManager.addEventListener('click', openTagManager);
+      exportBackupButton.addEventListener('click', exportBackup);
+      importBackupInput.addEventListener('change', () => {
+        handleImportFile(importBackupInput.files && importBackupInput.files[0]);
+      });
+
+      importCancel.addEventListener('click', () => {
+        pendingImport = null;
+        if (importDialog.open) importDialog.close();
+      });
+
+      importMerge.addEventListener('click', () => applyPendingImport('merge'));
+      importOverwrite.addEventListener('click', () => applyPendingImport('overwrite'));
+
+      importDialog.addEventListener('close', () => {
+        pendingImport = null;
+      });
+
+      recordAiButton.addEventListener('click', openAiSheetFromRecord);
+      analysisAiButton.addEventListener('click', openAiSheetFromAnalysis);
+      aiConfigButton.addEventListener('click', () => openAiConfigDialog(false));
+      clearAiKeyButton.addEventListener('click', clearActiveAiKey);
+      aiSheetConfigButton.addEventListener('click', () => openAiConfigDialog(true));
+
+      aiProvider.addEventListener('change', () => {
+        loadAiProviderFields(aiProvider.value);
+      });
+
+      aiConfigForm.addEventListener('submit', (event) => {
+        event.preventDefault();
+        saveAiConfigFromForm();
+      });
+
+      aiClearKeyButton.addEventListener('click', () => {
+        clearProviderKey(aiProvider.value);
+      });
+
+      aiConfigDialog.addEventListener('close', () => {
+        const shouldReopen = aiConfigReturnToSheet;
+        aiConfigReturnToSheet = false;
+        if (shouldReopen) {
+          setActiveView('analysis');
+          openAiSheet(aiFilters);
+        } else {
+          renderSettings();
+        }
+      });
+
+      aiGenerateButton.addEventListener('click', generateAiAnalysis);
+      aiCopyButton.addEventListener('click', copyAiReport);
+
+      aiMetricCheckboxes.forEach((checkbox) => {
+        checkbox.addEventListener('change', () => {
+          aiMetricSelection = getSelectedAiMetrics();
+          renderAiKnowledgeList();
+          markAiReportStale();
+        });
+      });
+
+      aiKbList.addEventListener('change', (event) => {
+        const checkbox = event.target.closest('input[data-kb-id]');
+        if (!checkbox) return;
+        aiKbSelection.set(checkbox.dataset.kbId, checkbox.checked);
+        updateAiKbCount();
+        markAiReportStale();
+      });
+
+      aiKbSelectAll.addEventListener('click', () => {
+        getAiKbCandidates(getSelectedAiMetrics()).forEach((entry) => {
+          aiKbSelection.set(entry.id, true);
+        });
+        renderAiKnowledgeList();
+        markAiReportStale();
+      });
+
+      aiKbSelectNone.addEventListener('click', () => {
+        getAiKbCandidates(getSelectedAiMetrics()).forEach((entry) => {
+          aiKbSelection.set(entry.id, false);
+        });
+        renderAiKnowledgeList();
+        markAiReportStale();
+      });
+
+      aiStart.addEventListener('change', () => {
+        if (!isValidDateKey(aiStart.value) || !aiFilters) return;
+        aiFilters.start = aiStart.value;
+        if (aiFilters.start > aiFilters.end) {
+          aiFilters.end = aiFilters.start;
+          aiEnd.value = aiFilters.end;
+        }
+        markAiReportStale();
+      });
+
+      aiEnd.addEventListener('change', () => {
+        if (!isValidDateKey(aiEnd.value) || !aiFilters) return;
+        aiFilters.end = aiEnd.value;
+        if (aiFilters.end < aiFilters.start) {
+          aiFilters.start = aiFilters.end;
+          aiStart.value = aiFilters.start;
+        }
+        markAiReportStale();
+      });
+
+      aiScene.addEventListener('change', () => {
+        if (!aiFilters) return;
+        aiFilters.scene = aiScene.value;
+        markAiReportStale();
+      });
+
+      aiGranularity.addEventListener('change', () => {
+        if (!aiFilters) return;
+        aiFilters.granularity = aiGranularity.value;
+        markAiReportStale();
+      });
+
+      aiFocus.addEventListener('input', () => {
+        markAiReportStale();
       });
 
       document.querySelectorAll('[data-close-dialog]').forEach((button) => {
@@ -2539,7 +7267,7 @@
         });
       });
 
-      [tagPicker, tagManager, dateOverview, confirmDialog].forEach((dialog) => {
+      [tagPicker, tagManager, dateOverview, kbEditor, importDialog, confirmDialog, aiConfigDialog, aiSheet].forEach((dialog) => {
         dialog.addEventListener('click', (event) => {
           if (event.target === dialog) dialog.close();
         });
@@ -2557,16 +7285,33 @@
           selectedDate = actualToday;
         }
         renderAll();
+        if (activeView === 'analysis') renderAnalysis();
+        if (activeView === 'settings') renderSettings();
       });
 
       /* ---------- 启动 ---------- */
 
       function init() {
-        state = loadState();
+        const loaded = loadState();
+        state = loaded.state;
         todayKey = toDateKey(new Date());
         selectedDate = todayKey;
+        intradayDateValue = todayKey;
+        intradayLeafValue = 'all';
+        analysisFilters = null;
+        aiConfig = loadAiConfig();
+
         renderAll();
+        renderKnowledge();
+        renderSettings();
         setupResizeHandling();
+        setActiveView('record');
+
+        if (loaded.needsSave) {
+          saveState();
+        } else if (storageAlert.dataset.kind !== 'error') {
+          updateStoragePressure(JSON.stringify(state).length);
+        }
 
         if ('serviceWorker' in navigator) {
           window.addEventListener('load', () => {

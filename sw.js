@@ -1,4 +1,4 @@
-const CACHE_NAME = 'card-sales-shell-v4';
+const CACHE_NAME = 'card-sales-shell-v6';
 
 const APP_SHELL = [
   './',
